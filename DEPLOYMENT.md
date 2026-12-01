@@ -2,7 +2,7 @@
 
 The primary device is an iPhone XS Max `iPhone11,6` (D331pAP), arm64e, running iOS 18.7 build 22H20. USB and SSH confirmed Dopamine's rootless `/var/jb` bootstrap, ElleKit 1.2 injection, Sileo 2.5.1, and PreferenceLoader 2.3.3. The package is `iphoneos-arm64` and depends on the injector's `mobilesubstrate` virtual package.
 
-The alpha4 package filters UIKit processes, SpringBoard, and the pressure diagnostic app. Its global, Home Screen, diagnostic, and UIKit menu switches default off. UIKit menus are initially limited to Safari when enabled. No process is automatically restarted by installation.
+The alpha6 package filters UIKit processes, SpringBoard, and the pressure diagnostic app. Its global, Home Screen, diagnostic, and UIKit menu switches default off. UIKit menus are initially limited to Safari when enabled. No process is automatically restarted by installation.
 
 ## Build
 
@@ -16,7 +16,7 @@ make package FINALPACKAGE=1
 The release `.deb` is written to `packages/`. To install over SSH after verifying the device host key:
 
 ```sh
-DEVICE_HOST=your-device-address ./scripts/deploy-package.sh packages/org.restore3dtouch.native_0.1.0~alpha4_iphoneos-arm64.deb
+DEVICE_HOST=your-device-address ./scripts/deploy-package.sh packages/org.restore3dtouch.native_0.1.0~alpha6_iphoneos-arm64.deb
 ```
 
 The same `.deb` can be opened in Sileo for local installation. Publishing a repository, choosing the source license, and making a release require the project owner's decision.
@@ -46,4 +46,4 @@ To inspect recent crash report paths without reading unrelated files:
 DEVICE_HOST=your-device-address ./scripts/list-crashes.sh
 ```
 
-Settings changes are read when a context-menu interaction attaches to a view. Reopen the affected app to apply them to existing interactions; restart SpringBoard only for its Home Screen feature.
+Alpha6 rereads preferences when an app returns to the foreground after visiting Settings, then refreshes already attached context-menu interactions if the effective enable or fallback setting changed. It saves and restores an application-provided driver override only while it still owns the current override. This path is built and installed but still needs physical-device validation. Relaunch an affected app if a setting does not take effect; restart SpringBoard only if necessary for its Home Screen feature.

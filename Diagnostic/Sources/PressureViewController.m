@@ -346,6 +346,7 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
     PressureGraphView *_graph;
     D3TPressureProbeView *_legacyProbe;
     UIContextMenuInteraction *_menuInteraction;
+    UIViewController *_modernPreview;
     id<UIViewControllerPreviewing> _legacyContext;
     id _legacyController;
     id _legacyImplementation;
@@ -623,8 +624,36 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
                       configurationForMenuAtLocation:(CGPoint)location {
     (void)interaction;
     (void)location;
+    __weak typeof(self) weakSelf = self;
     return [UIContextMenuConfiguration configurationWithIdentifier:nil
-                                                   previewProvider:nil
+                                                   previewProvider:^UIViewController *{
+        typeof(self) strongSelf = weakSelf;
+        UIViewController *preview = [[UIViewController alloc] init];
+        preview.view.backgroundColor = UIColor.systemPurpleColor;
+        preview.preferredContentSize = CGSizeMake(300, 420);
+        UILabel *label = [[UILabel alloc] init];
+        label.text = @"Modern native preview";
+        label.textColor = UIColor.whiteColor;
+        label.font = [UIFont preferredFontForTextStyle:UIFontTextStyleTitle1];
+        label.translatesAutoresizingMaskIntoConstraints = NO;
+        [preview.view addSubview:label];
+        UIButton *close = [UIButton buttonWithType:UIButtonTypeSystem];
+        [close setTitle:@"Close preview" forState:UIControlStateNormal];
+        [close setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+        [close addTarget:strongSelf action:@selector(dismissLegacyPreview:)
+      forControlEvents:UIControlEventTouchUpInside];
+        close.translatesAutoresizingMaskIntoConstraints = NO;
+        [preview.view addSubview:close];
+        [NSLayoutConstraint activateConstraints:@[
+            [label.centerXAnchor constraintEqualToAnchor:preview.view.centerXAnchor],
+            [label.centerYAnchor constraintEqualToAnchor:preview.view.centerYAnchor],
+            [close.centerXAnchor constraintEqualToAnchor:preview.view.centerXAnchor],
+            [close.bottomAnchor constraintEqualToAnchor:preview.view.safeAreaLayoutGuide.bottomAnchor constant:-24]
+        ]];
+        if (strongSelf) strongSelf->_modernPreview = preview;
+        NSLog(@"D3T_MODERN_PREVIEW_PROVIDER class=%@", NSStringFromClass([preview class]));
+        return preview;
+    }
                                                     actionProvider:^UIMenu *(NSArray<UIMenuElement *> *suggestedActions) {
         (void)suggestedActions;
         UIAction *action = [UIAction actionWithTitle:@"Native menu received the press"
@@ -634,6 +663,22 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
             (void)selectedAction;
         }];
         return [UIMenu menuWithTitle:@"Pressure diagnostic" children:@[action]];
+    }];
+}
+
+- (void)contextMenuInteraction:(UIContextMenuInteraction *)interaction
+willPerformPreviewActionForMenuWithConfiguration:(UIContextMenuConfiguration *)configuration
+                      animator:(id<UIContextMenuInteractionCommitAnimating>)animator {
+    (void)interaction;
+    (void)configuration;
+    UIViewController *preview = animator.previewViewController ?: _modernPreview;
+    NSLog(@"D3T_MODERN_COMMIT preview=%@", NSStringFromClass([preview class]));
+    if (!preview) return;
+    animator.preferredCommitStyle = UIContextMenuInteractionCommitStylePop;
+    __weak typeof(self) weakSelf = self;
+    [animator addCompletion:^{
+        typeof(self) strongSelf = weakSelf;
+        if (strongSelf) [strongSelf showViewController:preview sender:strongSelf];
     }];
 }
 

@@ -9,7 +9,9 @@
 | Diagnostic iPhone app build | Verified through automated build checks | `xcodebuild` iPhoneOS generic destination, code signing disabled |
 | iOS 18.7 force firmware configuration | Verified through static analysis | [Research](RESEARCH_IOS18.md) |
 | Exact primary device and jailbreak layout | Passed on physical hardware | iPhone11,6, build 22H20; Dopamine rootless, ElleKit 1.2, Sileo 2.5.1 |
-| Rootless tweak package installation | Passed on physical hardware | `dpkg -i` completed through `0.1.0~alpha4`; PreferenceLoader entry appears in Settings |
+| Rootless tweak package installation | Passed on physical hardware | `dpkg -i` completed through `0.1.0~alpha6`; PreferenceLoader entry appears in Settings |
+| Alpha6 foreground preference restoration | Not tested | Original-driver restoration and foreground refresh built and installed; a controlled on-device toggle is pending |
+| Modern context-menu preview and commit probe | Not tested | Diagnostic app now supplies a native preview and public commit delegate; a physical pressure test is pending |
 | Changing UIKit force values | Passed on physical hardware | Diagnostic graph/readout changes with touch; `maximumPossibleForce` 6.667 |
 | Native force driver attachment in diagnostic | Passed on physical hardware | Runtime driver list includes `_UIForceClickInteractionDriver` when tweak switches are on and fallback is off |
 | Native menu with force driver attached | Passed on physical hardware | Menu screenshot with force spike; activation timing and threshold remain unmeasured |

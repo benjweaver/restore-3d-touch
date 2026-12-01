@@ -2,6 +2,12 @@
 
 Review scope: `Core/PressureRecognizer.*`, `Diagnostic/Sources/*`, diagnostic build configuration, and tests as of 2026-11-30. Source inspection only; no physical-device claims.
 
+The five initial diagnostic findings below were addressed in later builds: the sample rate uses the measured window, cancellation has its own event, the menu label says presentation start, readout work runs once per delivered event, and the content is inside a scroll view. They remain here as the original review record.
+
+## Alpha6 tweak review, 2026-12-01
+
+An independent source review found no new high-priority issue in `Tweak/Tweak.xm` after the foreground refresh and original-driver restoration changes. The 22H20 `_UIClickPresentationInteraction -overrideDrivers` getter at `0x1857c6f58` returns its retained ivar directly, so the pointer-identity check can detect when UIKit or an app replaces the tweak's override. The enabled override still bypasses UIKit's later default-driver recomputation; apps that dynamically change their context-menu drivers need physical testing. This is static and source-review evidence, not a Safari or third-party app pass.
+
 ## Actionable findings
 
 1. **P2 — Sampling frequency readout is wrong for the first second of a touch.** `PressureViewController.m:62-68` counts samples whose age is at most one second and displays that count as `Samples/s` at `:192`. A touch that has lasted 0.1 seconds with ten samples is displayed as 10 samples/s, although the observed rate is about 100 samples/s. Either compute rate from the actual interval between oldest and newest counted samples, or label it as a trailing-one-second sample count and defer a rate display until a full window exists. This matters because sampling frequency is a hardware-validation deliverable.

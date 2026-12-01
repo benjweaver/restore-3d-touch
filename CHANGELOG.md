@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.1.0-alpha6 - 2026-12-01
+
+- Refresh Settings when an app returns to the foreground, avoiding driver changes during an active touch.
+- Restore the original driver list only while the tweak still owns the override; preserve later changes made by UIKit or the app.
+- Retain the original timeout driver instances when changing the Haptic Touch fallback setting.
+- Add a modern UIKit preview and commit probe to the diagnostic app.
+
+## 0.1.0-alpha5 - 2026-12-01
+
+- Add an initial mechanism to restore each menu's original driver override when its feature is disabled.
+- Post a local process notification for Settings changes.
+- Preserve timeout-driver subclasses only when Haptic Touch fallback is enabled.
+
 ## 0.1.0-alpha4 - 2026-12-01
 
 - Preserve each UIKit context menu's existing click drivers when adding physical force activation, removing only the native timeout driver when fallback is off.
