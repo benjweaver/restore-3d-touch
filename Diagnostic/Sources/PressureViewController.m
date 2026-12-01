@@ -629,7 +629,7 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
                                                    previewProvider:^UIViewController *{
         typeof(self) strongSelf = weakSelf;
         UIViewController *preview = [[UIViewController alloc] init];
-        preview.view.backgroundColor = UIColor.systemPurpleColor;
+        preview.view.backgroundColor = UIColor.systemIndigoColor;
         preview.preferredContentSize = CGSizeMake(300, 420);
         UILabel *label = [[UILabel alloc] init];
         label.text = @"Modern native preview";
