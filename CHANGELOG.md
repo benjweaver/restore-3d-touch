@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add diagnostic-only tracing for force-driver threshold bands, modern menu visibility, and UIKit's preview commit action.
 ## 0.1.0-alpha6 - 2026-12-01
 
 - Refresh Settings when an app returns to the foreground, avoiding driver changes during an active touch.

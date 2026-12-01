@@ -275,6 +275,47 @@ static __weak id D3TObservedLegacyImplementation;
 static __weak D3TPressureProbeView *D3TObservedLegacyProbe;
 static void (*D3TOriginalStartPreview)(id, SEL, CGPoint, id);
 static void (*D3TOriginalPresentPreview)(id, SEL);
+static __weak id D3TObservedModernForceDriver;
+static void (*D3TOriginalForceDriverHandle)(id, SEL, id);
+static NSInteger D3TModernLastForceBand = -1;
+static BOOL D3TModernMenuVisible;
+
+static NSInteger D3TModernForceBand(double force) {
+    if (force < 1.0) return 0;
+    if (force < 2.2) return 1;
+    if (force < 2.6) return 2;
+    if (force < 3.0) return 3;
+    if (force < 4.0) return 4;
+    if (force < 5.0) return 5;
+    return 6;
+}
+
+static void D3TTraceForceDriverHandle(id driver, SEL selector, id recognizer) {
+    D3TOriginalForceDriverHandle(driver, selector, recognizer);
+    if (driver != D3TObservedModernForceDriver) return;
+    SEL forceSelector = NSSelectorFromString(@"touchForce");
+    if (![driver respondsToSelector:forceSelector]) return;
+    double force = ((double (*)(id, SEL))objc_msgSend)(driver, forceSelector);
+    NSInteger band = D3TModernForceBand(force);
+    if (band == D3TModernLastForceBand) return;
+    D3TModernLastForceBand = band;
+    NSLog(@"D3T_MODERN_FORCE force=%.3f band=%ld recognizerState=%ld menuVisible=%d",
+          force, (long)band, (long)[(UIGestureRecognizer *)recognizer state],
+          D3TModernMenuVisible);
+}
+
+static void D3TInstallModernForceTrace(void) {
+    Class forceClass = NSClassFromString(@"_UIForceClickInteractionDriver");
+    Method handler = class_getInstanceMethod(forceClass,
+        NSSelectorFromString(@"_handleGestureRecognizer:"));
+    if (handler && !D3TOriginalForceDriverHandle &&
+        method_getNumberOfArguments(handler) == 3 &&
+        method_getTypeEncoding(handler)[0] == 'v') {
+        D3TOriginalForceDriverHandle = (void (*)(id, SEL, id))
+            method_setImplementation(handler, (IMP)D3TTraceForceDriverHandle);
+    }
+    NSLog(@"D3T_MODERN_FORCE_TRACE installed=%d", D3TOriginalForceDriverHandle != NULL);
+}
 
 static void D3TLogLegacyTransition(id implementation, NSString *eventName) {
     if (implementation != D3TObservedLegacyImplementation) return;
@@ -397,6 +438,7 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
     _graph.translatesAutoresizingMaskIntoConstraints = NO;
     _menuInteraction = [[UIContextMenuInteraction alloc] initWithDelegate:self];
     [_graph addInteraction:_menuInteraction];
+    D3TInstallModernForceTrace();
 
     _legacyStatus = [self labelWithFont:[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote]];
     _legacyStatus.text = @"Legacy Peek and Pop: registration pending";
@@ -576,6 +618,28 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
     [self refreshDriverStatus];
+    [self observeModernForceDriver];
+}
+
+- (void)observeModernForceDriver {
+    Ivar presentationIvar = class_getInstanceVariable(UIContextMenuInteraction.class,
+                                                       "_presentationInteraction");
+    id presentation = presentationIvar ? object_getIvar(_menuInteraction, presentationIvar) : nil;
+    SEL allDrivers = NSSelectorFromString(@"allDrivers");
+    id drivers = [presentation respondsToSelector:allDrivers]
+        ? ((id (*)(id, SEL))objc_msgSend)(presentation, allDrivers) : nil;
+    Class forceClass = NSClassFromString(@"_UIForceClickInteractionDriver");
+    D3TObservedModernForceDriver = nil;
+    if ([drivers isKindOfClass:NSArray.class]) {
+        for (id driver in drivers) {
+            if ([driver isKindOfClass:forceClass]) {
+                D3TObservedModernForceDriver = driver;
+                break;
+            }
+        }
+    }
+    D3TModernLastForceBand = -1;
+    NSLog(@"D3T_MODERN_FORCE_DRIVER class=%@", NSStringFromClass([D3TObservedModernForceDriver class]));
 }
 
 - (NSArray<NSString *> *)activeDriverNames {
@@ -618,6 +682,7 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
     }
     _menuStatus.text = @"Native context menu: not shown in this mode yet";
     [self refreshDriverStatus];
+    [self observeModernForceDriver];
 }
 
 - (UIContextMenuConfiguration *)contextMenuInteraction:(UIContextMenuInteraction *)interaction
@@ -682,12 +747,42 @@ willPerformPreviewActionForMenuWithConfiguration:(UIContextMenuConfiguration *)c
     }];
 }
 
+- (void)logModernPreviewActionForInteraction:(UIContextMenuInteraction *)interaction {
+    SEL presentationsSelector = NSSelectorFromString(@"presentationsByIdentifier");
+    id presentations = [interaction respondsToSelector:presentationsSelector]
+        ? ((id (*)(id, SEL))objc_msgSend)(interaction, presentationsSelector) : nil;
+    if (![presentations isKindOfClass:NSDictionary.class]) {
+        NSLog(@"D3T_MODERN_PREVIEW_ACTION presentations=unavailable");
+        return;
+    }
+    for (id presentation in [presentations allValues]) {
+        SEL configurationSelector = NSSelectorFromString(@"menuConfiguration");
+        id menuConfiguration = [presentation respondsToSelector:configurationSelector]
+            ? ((id (*)(id, SEL))objc_msgSend)(presentation, configurationSelector) : nil;
+        SEL actionSelector = NSSelectorFromString(@"previewAction");
+        id action = [menuConfiguration respondsToSelector:actionSelector]
+            ? ((id (*)(id, SEL))objc_msgSend)(menuConfiguration, actionSelector) : nil;
+        NSLog(@"D3T_MODERN_PREVIEW_ACTION presentation=%@ configuration=%@ action=%d",
+              NSStringFromClass([presentation class]),
+              NSStringFromClass([menuConfiguration class]), action != nil);
+    }
+    if ([presentations count] == 0) NSLog(@"D3T_MODERN_PREVIEW_ACTION presentations=empty");
+}
+
 - (void)contextMenuInteraction:(UIContextMenuInteraction *)interaction
 willDisplayMenuForConfiguration:(UIContextMenuConfiguration *)configuration
                       animator:(id<UIContextMenuInteractionAnimating>)animator {
-    (void)interaction;
     (void)configuration;
-    (void)animator;
+    D3TModernMenuVisible = NO;
+    if (animator) {
+        __weak typeof(self) weakSelf = self;
+        [animator addCompletion:^{
+            D3TModernMenuVisible = YES;
+            typeof(self) strongSelf = weakSelf;
+            if (strongSelf) [strongSelf logModernPreviewActionForInteraction:interaction];
+            NSLog(@"D3T_MODERN_MENU_VISIBLE");
+        }];
+    }
     NSTimeInterval elapsed = _graph.touchStartTime > 0
         ? NSProcessInfo.processInfo.systemUptime - _graph.touchStartTime : 0;
     CGFloat normalized = _graph.lastMaximumForce > 0
@@ -703,6 +798,17 @@ willDisplayMenuForConfiguration:(UIContextMenuConfiguration *)configuration
         }
     }
     _menuStatus.text = [NSString stringWithFormat:@"Native menu presentation started after %.3f s; last normalized force %.3f", elapsed, normalized];
+}
+
+- (void)contextMenuInteraction:(UIContextMenuInteraction *)interaction
+       willEndForConfiguration:(UIContextMenuConfiguration *)configuration
+                      animator:(id<UIContextMenuInteractionAnimating>)animator {
+    (void)interaction;
+    (void)configuration;
+    (void)animator;
+    D3TModernMenuVisible = NO;
+    D3TModernLastForceBand = -1;
+    NSLog(@"D3T_MODERN_MENU_END");
 }
 
 #pragma clang diagnostic push
