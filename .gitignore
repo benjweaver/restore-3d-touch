@@ -1,0 +1,9 @@
+# Downloaded Apple firmware and extracted binaries are research inputs, not source.
+firmware/
+build/
+packages/
+.theos/
+*.deb
+Diagnostic/Info.plist
+Diagnostic/*.xcodeproj/
+checksums*.sha1

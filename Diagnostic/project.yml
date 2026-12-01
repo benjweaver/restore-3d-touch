@@ -1,0 +1,28 @@
+name: PressureDiagnostic
+options:
+  bundleIdPrefix: org.restore3dtouch
+targets:
+  PressureDiagnostic:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Sources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Pressure Diagnostic
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiredDeviceCapabilities:
+          - arm64
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.restore3dtouch.pressurediagnostic
+        TARGETED_DEVICE_FAMILY: "1"
+        CLANG_ENABLE_OBJC_ARC: YES
+        GCC_TREAT_WARNINGS_AS_ERRORS: YES
+        CLANG_WARN_DOCUMENTATION_COMMENTS: YES
+        CODE_SIGNING_ALLOWED: NO
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"

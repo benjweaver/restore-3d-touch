@@ -1,0 +1,9 @@
+Package: org.restore3dtouch.native
+Name: Native 3D Touch
+Version: 0.1.0~alpha4
+Architecture: iphoneos-arm64
+Section: Tweaks
+Maintainer: Local development
+Depends: firmware (>= 15.0), mobilesubstrate, preferenceloader
+Description: Restores native force activation for supported context menus.
+ This experimental build is guarded to iPhone XS Max on iOS 18.7 and is disabled by default.

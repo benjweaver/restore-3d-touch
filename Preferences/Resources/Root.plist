@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>title</key><string>Native 3D Touch</string>
+    <key>items</key>
+    <array>
+        <dict>
+            <key>cell</key><string>PSGroupCell</string>
+            <key>label</key><string>Pressure menus</string>
+            <key>footerText</key><string>Experimental on iPhone XS Max, iOS 18.7 build 22H20. Reopen an affected app after changing a setting.</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Enable Native 3D Touch</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>Enabled</string>
+            <key>default</key><false/>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Diagnostic App</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>DiagnosticEnabled</string>
+            <key>default</key><false/>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Home Screen</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>HomeScreenEnabled</string>
+            <key>default</key><false/>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>UIKit Context Menus</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>UIKitMenusEnabled</string>
+            <key>default</key><false/>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Limit UIKit to Safari</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>SafariOnly</string>
+            <key>default</key><true/>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Haptic Touch Fallback</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>HapticTouchFallback</string>
+            <key>default</key><false/>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSGroupCell</string>
+            <key>footerText</key><string>Force mode uses Apple’s force click driver. Limit UIKit to Safari until you have tested it. Reopen an app after changing these settings.</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSButtonCell</string>
+            <key>label</key><string>Reset to Defaults</string>
+            <key>action</key><string>resetDefaults:</string>
+        </dict>
+    </array>
+</dict>
+</plist>
