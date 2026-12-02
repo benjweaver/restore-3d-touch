@@ -18,10 +18,20 @@
     (void)specifier;
     CFStringRef domain = CFSTR("org.restore3dtouch.preferences");
     for (NSString *key in @[@"Enabled", @"DiagnosticEnabled", @"HomeScreenEnabled",
-                           @"UIKitMenusEnabled", @"SafariOnly", @"HapticTouchFallback"]) {
+                           @"UIKitMenusEnabled", @"SafariOnly", @"HapticTouchFallback",
+                           @"ExcludedApplications", @"DiagnosticLogging", @"PeekPopEnabled",
+                           @"NativeHapticsEnabled", @"KeyboardTrackpadEnabled",
+                           @"ControlCenterEnabled", @"NotificationsEnabled",
+                           @"LockScreenEnabled"]) {
         CFPreferencesSetAppValue((__bridge CFStringRef)key, NULL, domain);
     }
     CFPreferencesAppSynchronize(domain);
+    CFNotificationCenterPostNotification(
+        CFNotificationCenterGetDarwinNotifyCenter(),
+        CFSTR("org.restore3dtouch.preferences/changed"),
+        NULL,
+        NULL,
+        true);
     [self reloadSpecifiers];
 }
 

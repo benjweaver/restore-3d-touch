@@ -7,3 +7,4 @@ packages/
 Diagnostic/Info.plist
 Diagnostic/*.xcodeproj/
 checksums*.sha1
+.DS_Store

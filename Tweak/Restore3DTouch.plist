@@ -1,1 +1,1 @@
-{ Filter = { Bundles = ( "com.apple.UIKit", "com.apple.springboard", "org.restore3dtouch.pressurediagnostic" ); }; }
+{ Filter = { Bundles = ( "com.apple.UIKit", "com.apple.springboard", "com.apple.mobilesafari", "com.apple.InputUI", "org.restore3dtouch.pressurediagnostic" ); }; }

@@ -2,7 +2,153 @@
 
 ## Unreleased
 
+## 0.1.0-alpha45 - 2026-12-02
+
+- Delete the custom iOS 12 Home Screen animation feature, including its display
+  link, backdrop filters, portal view, SpringBoard animation hooks, cached state,
+  QuartzCore dependency, and Settings switch. Home Screen quick actions continue
+  to use the lightweight native hardware-force driver path that worked before the
+  animation experiment.
+
+## 0.1.0-alpha44 - 2026-12-02
+
+- Observe the Darwin preference notification in every injected process, refresh
+  tracked context-menu drivers on the main thread, and update the live Pop kill
+  switch without requiring an application foreground transition.
+- Release presentation-scoped recognizer, timing, and haptic state when the
+  post-Peek touch ends or is cancelled so a later touch cannot inherit elapsed
+  Pop time.
+
+## 0.1.0-alpha43 - 2026-12-02
+
+- Restore Apple’s retained `_UIForceClickInteractionDriver` for
+  `CSProminentButtonControl`, preserving the Lock Screen flashlight and camera
+  buttons' native force observation, animation, and action paths while removing
+  their capability-gated duration fallback on the verified XS Max build.
+
+## 0.1.0-alpha42 - 2026-12-02
+
+- Select Apple's retained physical-force driver for Control Center detail
+  presentations as well as module containers.
+- Attach the native force/context-menu path to verified
+  `CCUIControlTemplateView` custom-control menus instead of excluding every
+  non-icon interaction hosted by SpringBoard.
+- Treat SpringBoard as enabled when any Home Screen, Control Center,
+  notification, or Lock Screen feature is enabled, so disabling Home Screen
+  alone no longer disables the independent system UI adapters.
+
+## 0.1.0-alpha41 - 2026-12-02
+
+- Match UIKit's action-scrubbing gate exactly: cancel Pop only when the handoff
+  recognizer is Began or Changed and the touch is inside the visible action menu.
+  A Peek whose menu view overlaps the initial touch no longer cancels Pop before
+  action scrubbing actually begins.
+
+## 0.1.0-alpha40 - 2026-12-02
+
+- Keep evaluating physical pressure after UIKit's action-scrubbing handoff
+  recognizer crosses its movement hysteresis. Only a touch actually entering the
+  visible action menu now cancels Pop, fixing previews that stopped tracking force
+  as soon as the recognizer changed to Began or Changed.
+
+## 0.1.0-alpha39 - 2026-12-02
+
+- Record compact, app-local diagnostics for Pop thresholds, commit routes, and
+  rejected presentation candidates when diagnostic logging is enabled, allowing
+  failed preview stacks to be identified over SSH without USB unified logging.
+
+## 0.1.0-alpha38 - 2026-12-02
+
+- Extend pressure Pop to presented native context-menu previews that expose UIKit's
+  commit delegate bridge but no generated `previewAction`, while still requiring a
+  real preview controller and a verified public or private commit callback.
+- Refresh the live Pop kill switch immediately when Settings posts its Darwin
+  notification instead of waiting for the host application to foreground again.
+
+## 0.1.0-alpha37 - 2026-12-02
+
+- Lock both interactive `D3TBackdropView` and SpringBoard's `UIContextMenuPresentationAnimation` Home Screen blur to iOS 12's exact GPU parameters (`CABackdropLayer.scale = 0.125`, `contentsScale = 1.0`, `reducesCaptureBitDepth = YES`, `inputQuality = "low"`, `zoom = 0.0`, and direct `_setPresentationValue:forKey:` updates without `%orig` overhead).
+- Split dimming (`_dimView`) from the filtered `CABackdropLayer` (`_blurView`), hold backdrop opacity until `t = 0.75` during cancel fadeout to eliminate double-vision ghosting, drive interactive icon blur/lift smoothly at locked 60fps via `CADisplayLink` with `exp(-dt / 0.032)` damping, and cache preferences, selectors, classes, and shared haptic feedback off the touch hot path.
+
+## 0.1.0-alpha36 - 2026-12-01
+
+- Replace `_UIBackdropView` incremental transitions with a GPU-native fixed-scale (`0.25`) `CABackdropLayer` + `gaussianBlur` `CAFilter` + `zoom` view (`D3TBackdropView`), eliminating per-frame allocations and IOSurface reallocations.
+- Fix the handoff order between `_prepareAnimatablePropertyBasedAnimations` and `endForHandOff`, keep `hidesSourceView` untouched on handoff to eliminate icon ghosting/flicker, animate pre-threshold cancel smoothly over `0.15s`, and raise the reveal deadzone to `0.32` so taps and swipes never trigger blur.
+
+## 0.1.0-alpha35 - 2026-12-01
+
+- Restore iOS 12 Home Screen icon 3D Touch animation in SpringBoard behind `HomeScreenIOS12Animation`: continuous 15pt pressure-driven backdrop blur (`_UIBackdropView`), un-darkened floating icon + badge portal (`1.0 -> 1.05` subtle lift settling to `1.0` when open), seamless blur handoff into the menu transition, critically damped iOS 12 spring timing, and native Pop (`commitState` / 1520) haptic.
+
+## 0.1.0-alpha34 - 2026-12-01
+
+- Allow pressure Pop on any eligible `UIContextMenuInteraction` preview with a native `previewAction` (including targeted-platter previews without a separate `previewViewController`), while excluding `SBIconView` and verifying `UITableView` and `UICollectionView` delegate preview-commit support.
+- Track continued touch pressure on `_UIContextMenuActionScrubbingHandoffGestureRecognizer` so Pop still fires when `_UIForceClickInteractionDriver` hands off or cancels after Peek opens, while suppressing Pop if the finger enters menu action scrubbing.
+- Synchronize Pop arming and threshold evaluation across the `2.6` force-driver Peek and Pop commit stages.
+
+## 0.1.0-alpha33 - 2026-12-01
+
+- Allow the original iOS 12-style force recognizer configuration while ignoring its modern duration-driven pan callback until UIKit’s separate physical-force target fires.
+
+## 0.1.0-alpha32 - 2026-12-01
+
+- Suppress InputUI’s remote duration-gesture forwarding as well as the local 0.375-second keyboard recognizer, while retaining the separate physical-force callback.
+- Restore iOS 12’s `oneFingerForcePressShouldFailWithoutForce = NO` behavior after verifying that its 0.35-second minimum, force state `2`, and `60 / 240 / 320` classifier thresholds are unchanged on iOS 18.7.
+
+## 0.1.0-alpha31 - 2026-12-01
+
+- Select Apple’s retained physical-force activation style for Control Center module presentations.
+- Select the compatibility force driver for notification previews while preserving their native Long Look transition.
+- Add separate Control Center, notification, and Lock Screen settings; the Lock Screen remains on Apple’s existing capability-gated force path pending runtime evidence.
+
+## 0.1.0-alpha30 - 2026-12-01
+
+- Suppress the keyboard's concrete 0.375-second `_UIPanOrFlickGestureRecognizer` callback while preserving UIKit's separate physical-force gesture.
+
+## 0.1.0-alpha28 - 2026-12-01
+
+- Apply native pressure preview promotion to all injected context menu interactions instead of limiting it to Safari.
+
+## 0.1.0-alpha22 - 2026-12-01
+
+- Add opt-in local keyboard setup and trackpad state tracing to identify which recognizer still responds to touch duration.
+
+## 0.1.0-alpha21 - 2026-12-01
+
+- Enable UIKit's retained keyboard force gesture on the verified pressure-capable XS Max, and require real force before its text-selection press can begin.
+
+## 0.1.0-alpha20 - 2026-12-01
+
+- Route keyboard text-selection setup through UIKit's retained one-finger force interaction on the verified XS Max build.
+- Add a Keyboard Force Trackpad switch and exclude the duration recognizer from that force-only installation.
+
+## 0.1.0-alpha19 - 2026-12-01
+
+- Prepare the native preview feedback generator at Peek and trigger its Pop transition before committing the preview.
+
+## 0.1.0-alpha18 - 2026-12-01
+
+- Use UIKit's retained preview feedback generator for the pressure Pop transition, with a native haptic toggle.
+- Keep the historical force-state recognizer as the source of Peek and Pop stage decisions.
+
+## 0.1.0-alpha16 - 2026-12-01
+
+- Increase the experimental XS Max Pop threshold from 5.4 to 6.0 after the first on-device two-stage test showed Pop was too easy to trigger.
+
+## 0.1.0-alpha9 - 2026-12-01
+
+- Install Safari's guarded Pop hook at process launch even while the preference is off, so the setting can be enabled later without requiring a reinstall.
+
+## 0.1.0-alpha8 - 2026-12-01
+
+- Add opt-in experimental pressure Pop for rich Safari previews with a native preview action.
+- Expose the Safari-only Pop experiment in Settings and reset it with other preferences.
+
+## 0.1.0-alpha7 - 2026-12-01
+
 - Add diagnostic-only tracing for force-driver threshold bands, modern menu visibility, and UIKit's preview commit action.
+- Add native per-application context-menu exclusions in Settings.
+- Add opt-in local diagnostic logging of context-menu driver attachment and restoration.
+- Add a read-only keyboard gesture inventory to Pressure Diagnostic.
 ## 0.1.0-alpha6 - 2026-12-01
 
 - Refresh Settings when an app returns to the foreground, avoiding driver changes during an active touch.

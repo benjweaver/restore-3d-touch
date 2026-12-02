@@ -77,4 +77,34 @@ The existing modern force driver already reports continuous *source-highlight* p
 
 The native preview-commit bridge is explicit. `UIContextMenuInteraction -_fulfilledConfigurationForConfiguration:atLocation:` (`0x186ab1444`) stores the app-provided preview controller (`0x186ab1834`) and creates a `UIAction` as `previewAction` (`0x186ab18bc–0x186ab18d0`) only for a single-item menu with `menuAppearance == 1` and either `willPerformPreviewAction` or private `willCommit` delegate support (the class-dump ivar flags at offsets `0x0a` and `0x1d`; branch `0x186ab183c–0x186ab1850`). The action handler (`0x186ab196c`) extracts its sender and calls `-_contextMenuPresentationPreviewWasTapped:` (`0x186ab19b4`). `_UIContextMenuUIController -_handlePlatterActionTapGesture:` (`0x18684b034`) checks that the menu is presented and the tap recognizer has reached state `3`, then calls that action's `performWithSender:target:` with its presentation delegate as sender (`0x18684b058–0x18684b0ac`). The tapped-preview method (`0x186ab2ab0`) creates `_UIContextMenuAnimator` from the configuration's preview controller, calls `-_delegate_tappedPreviewForConfiguration:withAnimator:`, then uses the native commit animation or cancellation path (`0x186ab2af4–0x186ab2cf0`). The delegate helper (`0x186ab38f4`) dispatches the public `contextMenuInteraction:willPerformPreviewActionForMenuWithConfiguration:animator:` when implemented.
 
+The tapped-preview bridge itself does not require a generated `previewAction`. At
+entry it checks the interaction's cached public `willPerformPreviewAction` flag at
+offset `0x0a` and private `willCommit` flag at offset `0x1d`, returning only when
+both are false (`0x186ab2ae0–0x186ab2af0`). It then obtains the presentation's
+preview controller, creates `_UIContextMenuAnimator`, invokes the matching delegate
+callback, and follows UIKit's normal commit or cancellation transition. Alpha38
+therefore accepts a bridge-only Pop route when a presented configuration has a real
+preview controller and its interaction delegate implements either
+`contextMenuInteraction:willPerformPreviewActionForMenuWithConfiguration:animator:`
+or `contextMenuInteraction:willCommitWithAnimator:`. Configurations with a native
+`previewAction` continue to invoke that action, matching UIKit's platter-tap path.
+
+The post-Peek handoff recognizer must not be treated as proof that action scrubbing
+began. In 22H20, `_UIContextMenuActionScrubbingHandoffGestureRecognizer` can cross
+its movement hysteresis and enter Began/Changed outside the menu. UIKit's
+`_UIContextMenuUIController -_handleActionHandoffGesture:` starts scrubbing only
+when the state is Began/Changed **and** the touch is inside `menuView.bounds`
+(`0x18684b10c–0x18684b180`). Alpha41 mirrors that conjunction. Earlier alpha37–40
+variants could cancel Pop merely from movement or from geometric overlap before
+scrubbing actually began.
+
+The retained legacy family is not evidence that current system UI uses it. The
+22H20 cache still contains `UIPreviewInteractionController`,
+`_UIPreviewInteractionClassicImpl`, `_UIViewControllerPreviewingContext`, and the
+public `previewingContext:commitViewController:` route, but class inventories for
+SpringBoard, Control Center, and Cover Sheet contain no verified legacy previewing
+use. Third-party applications that still register a legacy preview context can use
+UIKit's retained native physical-force state machine; modern system surfaces must
+be handled through their actual context-menu or click-presentation delegates.
+
 **Smallest diagnostic experiment, not a shipping hook:** In the diagnostic app, add a standard `UIContextMenuInteraction` whose delegate returns a preview controller and implements the public commit callback. Log the active force driver, `clickDriver:didUpdateHighlightProgress:`, presentation creation, `previewAction` presence, preview animation progress, and the public commit callback during light, first-threshold, and second-threshold presses. If the menu is visibly presented and the same physical touch crosses a distinct Pop threshold, invoke only its existing `previewAction` via `performWithSender:target:` with the current `_UIContextMenuPresentation` as sender and `nil` target, matching UIKit's tap path. Guard on nonnil action, current presentation, one commit per touch, and no cancellation/drag; perform from the next main-loop turn to avoid reentrancy in a touch callback. This should be tried only in the diagnostic app first. It would adapt modern native preview and commit behavior; it would not by itself restore original pressure-continuous Peek expansion.

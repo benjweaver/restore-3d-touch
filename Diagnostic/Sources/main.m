@@ -10,8 +10,8 @@
 @implementation PressureAppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    (void)application;
     (void)launchOptions;
+    application.idleTimerDisabled = YES;
     self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     self.window.rootViewController = [[PressureViewController alloc] init];
     [self.window makeKeyAndVisible];

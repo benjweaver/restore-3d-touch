@@ -6,7 +6,7 @@ ARCHS = arm64e
 _THEOS_TARGET_LDFLAGS := $(filter-out -multiply_defined suppress,$(_THEOS_TARGET_LDFLAGS))
 
 BUNDLE_NAME = Restore3DTouchPrefs
-Restore3DTouchPrefs_FILES = RootListController.m
+Restore3DTouchPrefs_FILES = RootListController.m ExclusionsListController.m
 Restore3DTouchPrefs_FRAMEWORKS = UIKit
 Restore3DTouchPrefs_PRIVATE_FRAMEWORKS = Preferences
 Restore3DTouchPrefs_INSTALL_PATH = /Library/PreferenceBundles

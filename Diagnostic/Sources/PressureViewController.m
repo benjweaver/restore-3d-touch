@@ -386,6 +386,7 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
     UILabel *_legacyStatus;
     PressureGraphView *_graph;
     D3TPressureProbeView *_legacyProbe;
+    UITextView *_keyboardProbe;
     UIContextMenuInteraction *_menuInteraction;
     UIViewController *_modernPreview;
     id<UIViewControllerPreviewing> _legacyContext;
@@ -514,6 +515,20 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
     UILabel *instructions = [self labelWithFont:[UIFont preferredFontForTextStyle:UIFontTextStyleBody]];
     instructions.text = @"Hold a finger still and vary pressure. Compare a quick firm press with a long light hold. A native context menu is attached to this graph. Its presentation time can be compared with the force trace.";
 
+    UILabel *keyboardLabel = [self labelWithFont:[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline]];
+    keyboardLabel.text = @"Keyboard force probe\nInspect the native keyboard gestures without recording typed text.";
+    _keyboardProbe = [[UITextView alloc] initWithFrame:CGRectZero];
+    _keyboardProbe.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    _keyboardProbe.textColor = UIColor.labelColor;
+    _keyboardProbe.backgroundColor = UIColor.secondarySystemBackgroundColor;
+    _keyboardProbe.layer.cornerRadius = 12;
+    _keyboardProbe.accessibilityLabel = @"Keyboard pressure testing text field";
+    _keyboardProbe.translatesAutoresizingMaskIntoConstraints = NO;
+    UIButton *inspectKeyboard = [UIButton buttonWithType:UIButtonTypeSystem];
+    [inspectKeyboard setTitle:@"Show keyboard and inspect gestures" forState:UIControlStateNormal];
+    [inspectKeyboard addTarget:self action:@selector(inspectKeyboardGestures:)
+             forControlEvents:UIControlEventTouchUpInside];
+
     SEL capabilitySelector = NSSelectorFromString(@"forceTouchCapability");
     if ([self.traitCollection respondsToSelector:capabilitySelector]) {
         NSInteger capability = ((NSInteger (*)(id, SEL))objc_msgSend)(self.traitCollection, capabilitySelector);
@@ -555,7 +570,7 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
         [strongSelf persistRecords];
     };
 
-    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[title, _capability, _driverControl, _driverStatus, _readout, _lifecycle, _menuStatus, _saveStatus, _graph, _legacyStatus, _legacyProbe, instructions]];
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[title, _capability, _driverControl, _driverStatus, _readout, _lifecycle, _menuStatus, _saveStatus, _graph, _legacyStatus, _legacyProbe, keyboardLabel, _keyboardProbe, inspectKeyboard, instructions]];
     stack.axis = UILayoutConstraintAxisVertical;
     stack.spacing = 20;
     stack.translatesAutoresizingMaskIntoConstraints = NO;
@@ -575,8 +590,61 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
         [stack.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor constant:-40],
         [_graph.heightAnchor constraintGreaterThanOrEqualToConstant:240],
         [_legacyProbe.heightAnchor constraintEqualToConstant:150],
+        [_keyboardProbe.heightAnchor constraintEqualToConstant:100],
         [stack.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-20]
     ]];
+}
+
+- (void)inspectKeyboardView:(UIView *)view remaining:(NSUInteger *)remaining {
+    if (*remaining == 0) return;
+    NSString *viewName = NSStringFromClass([view class]);
+    if ([viewName containsString:@"Keyboard"] || [viewName containsString:@"InputSet"]) {
+        NSLog(@"D3T_KEYBOARD_VIEW class=%@", viewName);
+        (*remaining)--;
+    }
+    for (id<UIInteraction> interaction in view.interactions) {
+        NSString *name = NSStringFromClass([interaction class]);
+        if ([name containsString:@"KeyboardTextSelection"] && *remaining > 0) {
+            NSLog(@"D3T_KEYBOARD_INTERACTION view=%@ class=%@", viewName, name);
+            (*remaining)--;
+        }
+    }
+    for (UIGestureRecognizer *gesture in view.gestureRecognizers) {
+        NSString *name = NSStringFromClass([gesture class]);
+        if (([name containsString:@"Force"] || [name containsString:@"TextSelection"]) &&
+            *remaining > 0) {
+            NSLog(@"D3T_KEYBOARD_GESTURE view=%@ class=%@ state=%ld",
+                  viewName, name, (long)gesture.state);
+            (*remaining)--;
+        }
+    }
+    for (UIView *child in view.subviews) [self inspectKeyboardView:child remaining:remaining];
+}
+
+- (void)inspectKeyboardGestures:(UIButton *)sender {
+    (void)sender;
+    [_keyboardProbe becomeFirstResponder];
+    __weak typeof(self) weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+        typeof(self) strongSelf = weakSelf;
+        if (!strongSelf) return;
+        SEL capabilitySelector = NSSelectorFromString(@"_supportsForceTouch");
+        UIDevice *device = UIDevice.currentDevice;
+        BOOL capability = [device respondsToSelector:capabilitySelector] &&
+            ((BOOL (*)(id, SEL))objc_msgSend)(device, capabilitySelector);
+        NSUInteger remaining = 40;
+        NSUInteger windowCount = 0;
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (![scene isKindOfClass:UIWindowScene.class]) continue;
+            for (UIWindow *window in ((UIWindowScene *)scene).windows) {
+                windowCount++;
+                [strongSelf inspectKeyboardView:window remaining:&remaining];
+            }
+        }
+        NSLog(@"D3T_KEYBOARD_INVENTORY capability=%d windows=%lu matches=%lu",
+              capability, (unsigned long)windowCount, (unsigned long)(40 - remaining));
+    });
 }
 
 - (void)persistRecords {
@@ -619,6 +687,10 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
     [super viewDidAppear:animated];
     [self refreshDriverStatus];
     [self observeModernForceDriver];
+    // Local keyboard integration probe: open the native keyboard after launch.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self inspectKeyboardGestures:nil];
+    });
 }
 
 - (void)observeModernForceDriver {

@@ -9,15 +9,21 @@
 | Diagnostic iPhone app build | Verified through automated build checks | `xcodebuild` iPhoneOS generic destination, code signing disabled |
 | iOS 18.7 force firmware configuration | Verified through static analysis | [Research](RESEARCH_IOS18.md) |
 | Exact primary device and jailbreak layout | Passed on physical hardware | iPhone11,6, build 22H20; Dopamine rootless, ElleKit 1.2, Sileo 2.5.1 |
-| Rootless tweak package installation | Passed on physical hardware | `dpkg -i` completed through `0.1.0~alpha6`; PreferenceLoader entry appears in Settings |
+| Rootless tweak package installation | Passed on physical hardware | `dpkg -i` completed through `0.1.0~alpha45`; PreferenceLoader entry appears in Settings |
 | Alpha6 foreground preference restoration | Not tested | Original-driver restoration and foreground refresh built and installed; a controlled on-device toggle is pending |
 | Modern context-menu preview and commit probe | Not tested | Diagnostic app now supplies a native preview and public commit delegate; a physical pressure test is pending |
 | Modern force continuation after menu presentation | Not tested | Read-only driver trace installed in the diagnostic app; physical pressure input and action eligibility are pending |
+| UIKit bridge-only Pop and post-Peek handoff | Not tested | Alpha41–43 are installed; the 22H20 native commit bridge and action-scrubbing gate are statically verified, but the newly covered app surfaces await controlled physical tests |
 | Changing UIKit force values | Passed on physical hardware | Diagnostic graph/readout changes with touch; `maximumPossibleForce` 6.667 |
 | Native force driver attachment in diagnostic | Passed on physical hardware | Runtime driver list includes `_UIForceClickInteractionDriver` when tweak switches are on and fallback is off |
 | Native menu with force driver attached | Passed on physical hardware | Menu screenshot with force spike; activation timing and threshold remain unmeasured |
 | Home Screen Safari quick actions with fallback off | Passed on physical hardware | Owner reported firm press opened and long light hold did not; native quick actions captured in [device screenshot](docs/evidence/home-force-menu.png) after one SpringBoard restart |
 | SpringBoard crash check after icon-only hook | Passed on physical hardware | SpringBoard process running; no `SpringBoard-*.ips` crash report appeared after test |
+| SpringBoard crash check after alpha43 system UI adapters | Passed on physical hardware | `sbreload` completed and no SpringBoard crash report was present after loading the Control Center, notification, and Lock Screen hooks |
+| Remove custom Home Screen animation | Passed on physical hardware | Alpha45 installed and SpringBoard restarted without a recent crash report; the owner confirmed the animation-free version performs much better and is usable |
+| Control Center container/detail force activation | Not tested | Alpha42 selects native style 4 at the verified delegate boundaries; brightness, volume, connectivity, and flashlight modules need separate physical checks |
+| Lock Screen flashlight/camera force activation | Not tested | Alpha43 selects native style 4 for `CSProminentButtonControl`; light-hold rejection, firm activation, cancellation, animation, and force callbacks need physical checks |
+| Notification short-look force expansion | Not tested | Native PlatterKit force-driver and completion chain are statically verified; short-look to long-look behavior needs physical testing |
 | Legacy preview API callbacks | Passed on physical hardware | `_UIPreviewInteractionClassicImpl` selected; native preview and commit observed and logged |
 | Legacy physical force provider | Passed on physical hardware | Live `_UIPreviewInteractionCompatibilityTouchForceProvider` remained active at preview preparation, presentation, and commit; its 22H20 `touchForce` getter calls `UITouch _unclampedForce` |
 | Legacy native continuous animation | Passed on physical hardware | Owner reported preview growing continuously with pressure and matching the iOS 12 interaction; transition log shows presentation near force 3.0 and Pop near 5.5–6.2 |

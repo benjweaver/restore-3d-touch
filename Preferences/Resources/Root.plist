@@ -15,7 +15,8 @@
             <key>label</key><string>Enable Native 3D Touch</string>
             <key>defaults</key><string>org.restore3dtouch.preferences</string>
             <key>key</key><string>Enabled</string>
-            <key>default</key><false/>
+            <key>default</key><true/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
         </dict>
         <dict>
             <key>cell</key><string>PSSwitchCell</string>
@@ -23,27 +24,31 @@
             <key>defaults</key><string>org.restore3dtouch.preferences</string>
             <key>key</key><string>DiagnosticEnabled</string>
             <key>default</key><false/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
         </dict>
         <dict>
             <key>cell</key><string>PSSwitchCell</string>
             <key>label</key><string>Home Screen</string>
             <key>defaults</key><string>org.restore3dtouch.preferences</string>
             <key>key</key><string>HomeScreenEnabled</string>
-            <key>default</key><false/>
+            <key>default</key><true/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
         </dict>
         <dict>
             <key>cell</key><string>PSSwitchCell</string>
             <key>label</key><string>UIKit Context Menus</string>
             <key>defaults</key><string>org.restore3dtouch.preferences</string>
             <key>key</key><string>UIKitMenusEnabled</string>
-            <key>default</key><false/>
+            <key>default</key><true/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
         </dict>
         <dict>
             <key>cell</key><string>PSSwitchCell</string>
             <key>label</key><string>Limit UIKit to Safari</string>
             <key>defaults</key><string>org.restore3dtouch.preferences</string>
             <key>key</key><string>SafariOnly</string>
-            <key>default</key><true/>
+            <key>default</key><false/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
         </dict>
         <dict>
             <key>cell</key><string>PSSwitchCell</string>
@@ -51,10 +56,76 @@
             <key>defaults</key><string>org.restore3dtouch.preferences</string>
             <key>key</key><string>HapticTouchFallback</string>
             <key>default</key><false/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Pressure Peek and Pop</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>PeekPopEnabled</string>
+            <key>default</key><true/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
         </dict>
         <dict>
             <key>cell</key><string>PSGroupCell</string>
-            <key>footerText</key><string>Force mode uses Apple’s force click driver. Limit UIKit to Safari until you have tested it. Reopen an app after changing these settings.</string>
+            <key>footerText</key><string>Commits supported UIKit previews when physical force reaches the Pop threshold. Apps must provide a native preview action.</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Native Pop Haptic</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>NativeHapticsEnabled</string>
+            <key>default</key><true/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Keyboard Force Trackpad</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>KeyboardTrackpadEnabled</string>
+            <key>default</key><true/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Control Center</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>ControlCenterEnabled</string>
+            <key>default</key><true/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Notifications</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>NotificationsEnabled</string>
+            <key>default</key><true/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Lock Screen</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>LockScreenEnabled</string>
+            <key>default</key><true/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSLinkCell</string>
+            <key>label</key><string>Excluded Applications</string>
+            <key>detail</key><string>D3TExclusionsListController</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSSwitchCell</string>
+            <key>label</key><string>Diagnostic Logging</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string>
+            <key>key</key><string>DiagnosticLogging</string>
+            <key>default</key><false/>
+            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
+        </dict>
+        <dict>
+            <key>cell</key><string>PSGroupCell</string>
+            <key>footerText</key><string>Force mode uses Apple’s retained native force drivers. Reopen an affected app after changing these settings.</string>
         </dict>
         <dict>
             <key>cell</key><string>PSButtonCell</string>
