@@ -8,13 +8,13 @@ The source and runtime eligibility matrix covers every iPhone with physical 3D T
 | iPhone 7 / 7 Plus | `iPhone9,1`–`iPhone9,4` | Experimental | — | — |
 | iPhone 8 / 8 Plus | `iPhone10,1/2/4/5` | Experimental | Experimental | — |
 | iPhone X | `iPhone10,3`, `iPhone10,6` | Experimental | Experimental | — |
-| iPhone XS / XS Max | `iPhone11,2/4/6` | Experimental | Experimental | Experimental; alpha48 tested on XS Max 18.7 |
+| iPhone XS / XS Max | `iPhone11,2/4/6` | Experimental | Experimental | Experimental; 0.1.0 tested on XS Max 18.7 |
 
 ## Verified environment
 
 | Device and build | Jailbreak and injector | Package | Evidence status |
 | --- | --- | --- | --- |
-| iPhone XS Max `iPhone11,6`, arm64e, iOS 18.7 build `22H20` | Dopamine rootless, ElleKit 1.2 | `iphoneos-arm64` rootless | Alpha48 installed, hash verified, and accepted for tested interactions |
+| iPhone XS Max `iPhone11,6`, arm64e, iOS 18.7 build `22H20` | Dopamine rootless, ElleKit 1.2 | `iphoneos-arm64` rootless | 0.1.0 installed, hash verified, and accepted for tested interactions |
 | Other listed combinations | Jailbreak-specific | Rootful or rootless as appropriate | Not tested; missing classes/selectors fail open per feature |
 
 ## Feature evidence on the primary device
@@ -28,7 +28,7 @@ The source and runtime eligibility matrix covers every iPhone with physical 3D T
 | Safari context-menu Peek and Pop | Passed on physical hardware | The owner confirmed pressure Peek, harder-pressure Pop, and native Pop haptic. Other apps still depend on their own compatible preview and commit paths. |
 | Keyboard force trackpad | Passed on physical hardware | The owner confirmed force activation and ordinary typing with the accepted pressure-only configuration. |
 | Control Center, Lock Screen, and notification adapters | Passed on physical hardware for tested controls | The owner confirmed the requested firm-press interactions and that long light holds did not substitute for pressure. Broader control-by-control coverage remains open. |
-| iOS 13–17 and other hardware | Not tested | Alpha48 enables capability-driven adapters, but no physical result is recorded yet. |
+| iOS 13–17 and other hardware | Not tested | Version 0.1.0 enables capability-driven adapters, but no physical result is recorded yet. |
 
 ## Package variants
 

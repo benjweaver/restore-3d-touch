@@ -33,7 +33,8 @@ if ! "$project_root/scripts/validate-package-version.sh" "$package_version"; the
 fi
 
 package_hash=$(shasum -a 256 "$package" | awk '{print $1}')
-remote_stage="/var/jb/tmp/restore3dtouch-$package_hash.deb"
+package_hash_prefix=$(printf '%.16s' "$package_hash")
+remote_stage="/var/jb/tmp/restore3dtouch-$package_hash_prefix.deb"
 rollback_hash=none
 rollback_version=none
 remote_rollback=none
@@ -54,7 +55,8 @@ if [ -n "$rollback_package" ]; then
         exit 2
     fi
     rollback_hash=$(shasum -a 256 "$rollback_package" | awk '{print $1}')
-    remote_rollback="/var/jb/tmp/restore3dtouch-rollback-$rollback_hash.deb"
+    rollback_hash_prefix=$(printf '%.16s' "$rollback_hash")
+    remote_rollback="/var/jb/tmp/restore3dtouch-rollback-$rollback_hash_prefix.deb"
 fi
 
 scp -P "$device_port" -o BatchMode=yes -o StrictHostKeyChecking=yes \

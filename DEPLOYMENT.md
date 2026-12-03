@@ -77,4 +77,4 @@ does not upload them.
 
 ## Release boundary
 
-The source license, public repository hosting, and any package repository or public release remain decisions for the project owner. A successful build establishes package structure, not physical compatibility; see [TESTING.md](TESTING.md).
+The source is GPL-3.0-or-later. Versioned rootless packages are attached to tagged GitHub releases; no package-repository hosting is configured. A successful build establishes package structure, not physical compatibility; see [TESTING.md](TESTING.md).

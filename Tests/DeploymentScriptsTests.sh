@@ -8,7 +8,7 @@ fi
 
 project_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 package=$1
-"$project_root/scripts/validate-package-version.sh" '1:0.1.0~alpha48-1'
+"$project_root/scripts/validate-package-version.sh" '1:0.1.0-1'
 if "$project_root/scripts/validate-package-version.sh" "0.1'; touch /tmp/unsafe; #"; then
     echo "Unsafe package version was accepted" >&2
     exit 1
@@ -32,10 +32,11 @@ ROLLBACK_PACKAGE="$package" PATH="$mock_bin:$PATH" \
     "$project_root/scripts/deploy-package.sh" "$package"
 
 package_hash=$(shasum -a 256 "$package" | awk '{print $1}')
+package_hash_prefix=$(printf '%.16s' "$package_hash")
 grep -F '<StrictHostKeyChecking=yes>' "$transport_log" >/dev/null
-grep -F "/var/jb/tmp/restore3dtouch-$package_hash.deb" "$transport_log" >/dev/null
-grep -F "/var/jb/tmp/restore3dtouch-rollback-$package_hash.deb" "$transport_log" >/dev/null
-grep -F '0.1.0~alpha48' "$transport_log" >/dev/null
+grep -F "/var/jb/tmp/restore3dtouch-$package_hash_prefix.deb" "$transport_log" >/dev/null
+grep -F "/var/jb/tmp/restore3dtouch-rollback-$package_hash_prefix.deb" "$transport_log" >/dev/null
+grep -F '0.1.0' "$transport_log" >/dev/null
 grep -F "test \"\$(/var/jb/usr/bin/dpkg-deb --field \"\$stage\" Package)\" = org.restore3dtouch.native" \
     "$transport_log" >/dev/null
 grep -F 'archive=/var/mobile/Library/Restore3DTouch/packages' "$transport_log" >/dev/null

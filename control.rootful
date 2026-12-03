@@ -1,10 +1,12 @@
 Package: org.restore3dtouch.native
 Name: Native 3D Touch
-Version: 0.1.0~alpha48
+Version: 0.1.0
 Architecture: iphoneos-arm
 Section: Tweaks
 Author: Ben Weaver
 Maintainer: Ben Weaver
+Homepage: https://github.com/benjweaver/restore-3d-touch
+License: GPL-3.0-or-later
 Depends: firmware (>= 13.0), firmware (<< 19.0), mobilesubstrate, preferenceloader
 Description: Restores pressure-based activation for UIKit and system interactions.
  This rootful package is designed for genuine 3D Touch hardware on iOS 13 through 18. Only tested on iPhone XS Max with iOS 18.7 using the rootless package; rootful and other device or OS combinations are experimental.

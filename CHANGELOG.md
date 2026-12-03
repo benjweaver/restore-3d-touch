@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.1.0-alpha48 - 2026-12-03
+## 0.1.0 - 2026-12-03
 
 - Replace the single iPhone XS Max/iOS 18.7 build guard with an explicit genuine
   3D Touch device and OS matrix, UIKit force-capability checks, and independent
