@@ -13,6 +13,8 @@
   and keep rollback packages in the device's normal mobile data directory.
 - Require a validated last-known-good package for the first scripted upgrade and
   reject unsafe package-version characters before constructing the SSH command.
+- Keep device-state verification independent of host-only plist tools after local
+  package validation has already checked the installed filter syntax.
 
 ## 0.1.0-alpha46 - 2026-12-02
 

@@ -17,7 +17,7 @@ filter=$directory/Restore3DTouch.plist
 if /var/jb/usr/bin/dpkg-query -W -f='${Status} ${Version}\n' "$package" 2>/dev/null; then
     test -f "$filter"
     test -f "$directory/Restore3DTouch.dylib"
-    /usr/bin/plutil -lint "$filter"
+    echo "Injection filter and dylib are present"
 else
     test ! -e "$filter"
     test ! -e "$filter.disabled"
