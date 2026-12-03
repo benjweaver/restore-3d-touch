@@ -1,9 +1,10 @@
 Package: org.restore3dtouch.native
 Name: Native 3D Touch
-Version: 0.1.0~alpha45
+Version: 0.1.0~alpha47
 Architecture: iphoneos-arm64
 Section: Tweaks
-Maintainer: Local development
+Author: Ben Weaver
+Maintainer: Ben Weaver
 Depends: firmware (>= 15.0), mobilesubstrate, preferenceloader
-Description: Restores native force activation for supported UIKit and system interactions.
- This experimental build is guarded to iPhone XS Max on iOS 18.7.
+Description: Restores pressure-based activation for UIKit and system interactions.
+ Experimental support is currently guarded to iPhone XS Max (iPhone11,6) on iOS 18.7 build 22H20.

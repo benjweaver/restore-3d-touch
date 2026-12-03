@@ -1,6 +1,6 @@
 # Compatibility and evidence
 
-Hardware and OS rows below are targets, not claims that a jailbreak, injector, or tweak works there.
+The table at the top is the project’s hardware/OS research target, not a claim that the tweak runs on every combination. Runtime injection is currently guarded to one exact device and build.
 
 | Device | iOS 15 | iOS 16 | iOS 17 | iOS 18 |
 | --- | --- | --- | --- | --- |
@@ -10,21 +10,24 @@ Hardware and OS rows below are targets, not claims that a jailbreak, injector, o
 | iPhone X | Target | Target | — | — |
 | iPhone XS / XS Max | Target | Target | Target | Primary target |
 
-| Environment | Jailbreak | Injector | Package scheme | Status |
-| --- | --- | --- | --- | --- |
-| XS Max, iOS 18.7 build 22H20 | Dopamine rootless, installed | ElleKit 1.2 | `iphoneos-arm64` | Alpha6 package installed with `dpkg`; diagnostic and Home Screen force paths observed on earlier builds |
-| Secondary targets | Not inspected | Not inspected | Not inspected | Research pending |
+## Verified environment
 
-| Feature | XS Max, iOS 18.7 status | Basis |
+| Device and build | Jailbreak and injector | Package | Evidence status |
+| --- | --- | --- | --- |
+| iPhone XS Max `iPhone11,6`, arm64e, iOS 18.7 build `22H20` | Dopamine rootless, ElleKit 1.2 | `iphoneos-arm64`, Sileo-compatible rootless package | Installed and physically exercised; this is the only build accepted by the current runtime guard |
+| Other devices and OS builds | Not inspected | Not verified | Stock behavior retained by the guard |
+
+## Feature evidence on the primary device
+
+| Feature | Status | Evidence and limits |
 | --- | --- | --- |
-| Continuous `UITouch.force` in diagnostic | Passed on physical hardware | Changing graph and numeric values, `maximumPossibleForce` 6.667 |
-| Native force click driver in diagnostic | Passed on physical hardware | Runtime `allDrivers` shows `_UIForceClickInteractionDriver` with fallback switch off |
-| Native menu presentation with force driver | Passed on physical hardware | Menu screenshot and force spike; precise threshold timing is unmeasured |
-| Home Screen quick actions via tweak | Passed on physical hardware for Safari icon | Firm press opened native menu with fallback off; long light hold did not in the first test; [device screenshot](docs/evidence/home-force-menu.png) |
-| UIKit menus outside Home Screen and diagnostic | Not tested | Alpha6 adds an opt-in UIKit filter, initially limited to Safari; app validation pending |
-| Legacy Peek and Pop probe | Passed on physical hardware | `_UIPreviewInteractionClassicImpl` reached native presentation near provider force 3.0 and Pop near 5.5–6.2; owner reported the preview expanded continuously with pressure |
-| System-wide legacy Peek and Pop | Not tested | Only the isolated diagnostic probe registers the legacy API; no system hook installed |
-| Keyboard, Lock Screen, Control Center, notifications | Not tested | No hooks installed |
-| iOS 15–17 | Verified through static analysis only where documented | No secondary device test |
+| Physical pressure delivered through UIKit | Passed on physical hardware | Diagnostic showed changing `UITouch.force`, with `maximumPossibleForce` 6.667 and roughly 90–96 updates/s. This is UIKit output, not a raw HID trace. |
+| Native force driver attachment | Passed on physical hardware | Runtime driver list included `_UIForceClickInteractionDriver` with Haptic Touch fallback disabled. |
+| Home Screen quick actions | Passed on physical hardware | A firm press opened the Safari icon’s native menu; a long light hold did not in the recorded test. Other icons, folders, and drag conflicts need coverage. |
+| Legacy Peek and Pop diagnostic probe | Passed on physical hardware | UIKit’s classic preview implementation presented and committed under pressure; the user observed continuous preview expansion. This validates the probe only. |
+| Broader context-menu Peek and Pop | Partially validated on physical hardware | The tweak has native preview/commit routing and the owner reports it usable in tested interfaces. Each app must provide a compatible preview and commit path; broad app-by-app coverage remains incomplete. |
+| Keyboard force trackpad | Implemented; physical coverage incomplete | Uses UIKit’s retained force gesture and suppresses a duration recognizer when fallback is off. Verify ordinary typing, cursor movement, and selection per keyboard context. |
+| Control Center, Lock Screen, and notification adapters | Implemented; physical coverage incomplete | Hooks target retained native force paths. Individual controls, animations, cancellation, and false activation need physical checks. |
+| iOS 15–17 and other hardware | Not tested | No compatibility adapters are enabled outside the exact iPhone11,6 / 22H20 build gate. |
 
-The compatibility rows are targets, not a system-wide support claim. iOS 18.7 binary analysis is recorded in [RESEARCH_IOS18.md](RESEARCH_IOS18.md).
+The runtime driver state, class and selector analysis, and device results are documented in [iOS 18 research](RESEARCH_IOS18.md). Do not treat static analysis or a Simulator run as physical-device validation.

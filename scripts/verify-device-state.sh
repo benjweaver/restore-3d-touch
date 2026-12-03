@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+
+: "${DEVICE_HOST:?Set DEVICE_HOST to the device SSH address}"
+project_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+known_hosts=${SSH_KNOWN_HOSTS:-"$project_root/build/device_known_hosts"}
+device_user=${DEVICE_USER:-root}
+device_port=${DEVICE_PORT:-22}
+
+ssh -p "$device_port" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+    -o UserKnownHostsFile="$known_hosts" "$device_user@$DEVICE_HOST" <<'REMOTE'
+set -eu
+package=org.restore3dtouch.native
+directory=/var/jb/Library/MobileSubstrate/DynamicLibraries
+filter=$directory/Restore3DTouch.plist
+
+if /var/jb/usr/bin/dpkg-query -W -f='${Status} ${Version}\n' "$package" 2>/dev/null; then
+    test -f "$filter"
+    test -f "$directory/Restore3DTouch.dylib"
+    /usr/bin/plutil -lint "$filter"
+else
+    test ! -e "$filter"
+    test ! -e "$filter.disabled"
+    test ! -e "$directory/Restore3DTouch.dylib"
+    echo "$package is not installed and no injection files remain"
+fi
+REMOTE

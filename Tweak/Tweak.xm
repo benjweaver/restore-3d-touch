@@ -21,11 +21,28 @@ static BOOL D3THasPreviousSettings;
 static BOOL D3TPopHookInstalled;
 static BOOL D3TPopEnabled;
 static __thread BOOL D3TInstallingKeyboardForceOnly;
-static BOOL D3TPreference(CFStringRef key, BOOL defaultValue);
+typedef struct {
+    BOOL enabled;
+    BOOL diagnosticEnabled;
+    BOOL homeScreenEnabled;
+    BOOL uiKitMenusEnabled;
+    BOOL safariOnly;
+    BOOL hapticTouchFallback;
+    BOOL peekPopEnabled;
+    BOOL nativeHapticsEnabled;
+    BOOL keyboardTrackpadEnabled;
+    BOOL controlCenterEnabled;
+    BOOL notificationsEnabled;
+    BOOL lockScreenEnabled;
+    BOOL diagnosticLogging;
+} D3TPreferenceSnapshot;
+static D3TPreferenceSnapshot D3TSettings;
+static NSArray<NSString *> *D3TExcludedApplications;
+static NSString *D3TBundleIdentifier;
 static void D3TRefreshInteraction(UIContextMenuInteraction *interaction);
 
 static void D3TKeyboardTrace(NSString *message) {
-    if (!D3TPreference(CFSTR("DiagnosticLogging"), NO)) return;
+    if (!D3TSettings.diagnosticLogging) return;
     NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"restore3dtouch-keyboard.log"];
     NSString *line = [NSString stringWithFormat:@"%@ %@ %@\n", NSDate.date,
                       NSBundle.mainBundle.bundleIdentifier, message];
@@ -41,7 +58,7 @@ static void D3TKeyboardTrace(NSString *message) {
 }
 
 static void D3TPopTrace(NSString *message) {
-    if (!D3TPreference(CFSTR("DiagnosticLogging"), NO)) return;
+    if (!D3TSettings.diagnosticLogging) return;
     NSString *path = [NSTemporaryDirectory()
         stringByAppendingPathComponent:@"restore3dtouch-pop.log"];
     NSString *line = [NSString stringWithFormat:@"%@ %@ %@\n", NSDate.date,
@@ -102,7 +119,7 @@ static BOOL D3TSupportsCurrentBuild(void) {
            strcmp(model, "iPhone11,6") == 0 && strcmp(build, "22H20") == 0;
 }
 
-static BOOL D3TPreference(CFStringRef key, BOOL defaultValue) {
+static BOOL D3TReadPreference(CFStringRef key, BOOL defaultValue) {
     CFPropertyListRef value = CFPreferencesCopyAppValue(key, CFSTR("org.restore3dtouch.preferences"));
     if (!value) return defaultValue;
     BOOL result = CFGetTypeID(value) == CFBooleanGetTypeID()
@@ -111,41 +128,59 @@ static BOOL D3TPreference(CFStringRef key, BOOL defaultValue) {
     return result;
 }
 
-static BOOL D3TApplicationExcluded(NSString *bundleID) {
+static void D3TReloadPreferences(void) {
+    D3TPreferenceSnapshot settings = {
+        .enabled = D3TReadPreference(CFSTR("Enabled"), YES),
+        .diagnosticEnabled = D3TReadPreference(CFSTR("DiagnosticEnabled"), NO),
+        .homeScreenEnabled = D3TReadPreference(CFSTR("HomeScreenEnabled"), YES),
+        .uiKitMenusEnabled = D3TReadPreference(CFSTR("UIKitMenusEnabled"), YES),
+        .safariOnly = D3TReadPreference(CFSTR("SafariOnly"), NO),
+        .hapticTouchFallback = D3TReadPreference(CFSTR("HapticTouchFallback"), NO),
+        .peekPopEnabled = D3TReadPreference(CFSTR("PeekPopEnabled"), YES),
+        .nativeHapticsEnabled = D3TReadPreference(CFSTR("NativeHapticsEnabled"), YES),
+        .keyboardTrackpadEnabled = D3TReadPreference(CFSTR("KeyboardTrackpadEnabled"), YES),
+        .controlCenterEnabled = D3TReadPreference(CFSTR("ControlCenterEnabled"), YES),
+        .notificationsEnabled = D3TReadPreference(CFSTR("NotificationsEnabled"), YES),
+        .lockScreenEnabled = D3TReadPreference(CFSTR("LockScreenEnabled"), YES),
+        .diagnosticLogging = D3TReadPreference(CFSTR("DiagnosticLogging"), NO),
+    };
     id exclusions = CFBridgingRelease(CFPreferencesCopyAppValue(
         CFSTR("ExcludedApplications"), CFSTR("org.restore3dtouch.preferences")));
-    return [exclusions isKindOfClass:NSArray.class] &&
-           [(NSArray *)exclusions containsObject:bundleID];
+    D3TSettings = settings;
+    D3TExcludedApplications = [exclusions isKindOfClass:NSArray.class]
+        ? [(NSArray *)exclusions copy] : @[];
+}
+
+static BOOL D3TApplicationExcluded(NSString *bundleID) {
+    return [D3TExcludedApplications containsObject:bundleID];
 }
 
 static BOOL D3TEnabledForCurrentProcess(void) {
-    if (!D3TPreference(CFSTR("Enabled"), YES)) return NO;
-    NSString *bundleID = NSBundle.mainBundle.bundleIdentifier;
+    if (!D3TSettings.enabled) return NO;
+    NSString *bundleID = D3TBundleIdentifier;
     if ([bundleID isEqualToString:@"com.apple.springboard"]) {
-        return D3TPreference(CFSTR("HomeScreenEnabled"), YES) ||
-            D3TPreference(CFSTR("ControlCenterEnabled"), YES) ||
-            D3TPreference(CFSTR("NotificationsEnabled"), YES) ||
-            D3TPreference(CFSTR("LockScreenEnabled"), YES);
+        return D3TSettings.homeScreenEnabled || D3TSettings.controlCenterEnabled ||
+            D3TSettings.notificationsEnabled || D3TSettings.lockScreenEnabled;
     }
     if ([bundleID isEqualToString:@"org.restore3dtouch.pressurediagnostic"]) {
-        return D3TPreference(CFSTR("DiagnosticEnabled"), NO);
+        return D3TSettings.diagnosticEnabled;
     }
-    if (!bundleID || !D3TPreference(CFSTR("UIKitMenusEnabled"), YES)) return NO;
+    if (!bundleID || !D3TSettings.uiKitMenusEnabled) return NO;
     if (D3TApplicationExcluded(bundleID)) return NO;
-    if (D3TPreference(CFSTR("SafariOnly"), NO) &&
+    if (D3TSettings.safariOnly &&
         ![bundleID isEqualToString:@"com.apple.mobilesafari"]) return NO;
     return YES;
 }
 
 static BOOL D3TShouldApplyToView(UIView *view) {
     if (!view || !D3TEnabledForCurrentProcess()) return NO;
-    if ([NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.apple.springboard"]) {
+    if ([D3TBundleIdentifier isEqualToString:@"com.apple.springboard"]) {
         Class iconViewClass = NSClassFromString(@"SBIconView");
         if (iconViewClass && [view isKindOfClass:iconViewClass])
-            return D3TPreference(CFSTR("HomeScreenEnabled"), YES);
+            return D3TSettings.homeScreenEnabled;
         Class controlTemplateClass = NSClassFromString(@"CCUIControlTemplateView");
         if (controlTemplateClass && [view isKindOfClass:controlTemplateClass])
-            return D3TPreference(CFSTR("ControlCenterEnabled"), YES);
+            return D3TSettings.controlCenterEnabled;
         return NO;
     }
     return YES;
@@ -153,13 +188,11 @@ static BOOL D3TShouldApplyToView(UIView *view) {
 
 static BOOL D3TShouldEnablePop(void) {
     return D3TPopHookInstalled &&
-           D3TEnabledForCurrentProcess() && D3TPreference(CFSTR("PeekPopEnabled"), YES);
+           D3TEnabledForCurrentProcess() && D3TSettings.peekPopEnabled;
 }
 
-static BOOL D3TShouldUseSystemForce(CFStringRef featureKey) {
-    return D3TPreference(CFSTR("Enabled"), YES) &&
-           D3TPreference(featureKey, YES) &&
-           !D3TPreference(CFSTR("HapticTouchFallback"), NO);
+static BOOL D3TShouldUseSystemForce(BOOL featureEnabled) {
+    return D3TSettings.enabled && featureEnabled && !D3TSettings.hapticTouchFallback;
 }
 
 static void D3TPreferencesChangedCallback(CFNotificationCenterRef center,
@@ -170,6 +203,7 @@ static void D3TPreferencesChangedCallback(CFNotificationCenterRef center,
     (void)center; (void)observer; (void)name; (void)object; (void)userInfo;
     dispatch_async(dispatch_get_main_queue(), ^{
         CFPreferencesAppSynchronize(CFSTR("org.restore3dtouch.preferences"));
+        D3TReloadPreferences();
         D3TPopEnabled = D3TShouldEnablePop();
         for (UIContextMenuInteraction *interaction in D3TTrackedInteractions.allObjects)
             D3TRefreshInteraction(interaction);
@@ -244,7 +278,7 @@ static BOOL D3TFindPresentedPreviewAction(UIContextMenuInteraction *interaction,
 
 static void D3TTracePopCandidates(UIContextMenuInteraction *interaction,
                                   NSString *source, double force) {
-    if (!D3TPreference(CFSTR("DiagnosticLogging"), NO)) return;
+    if (!D3TSettings.diagnosticLogging) return;
     SEL presentationsSelector = NSSelectorFromString(@"presentationsByIdentifier");
     id presentations = [interaction respondsToSelector:presentationsSelector]
         ? ((id (*)(id, SEL))objc_msgSend)(interaction, presentationsSelector) : nil;
@@ -300,7 +334,7 @@ static D3TPresentationPopState *D3TPresentationPopStateFor(id presentation,
                                  OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
     if (!presState.popFeedback && feedbackView &&
-        D3TPreference(CFSTR("NativeHapticsEnabled"), YES)) {
+        D3TSettings.nativeHapticsEnabled) {
         Class configurationClass = NSClassFromString(@"_UIStatesFeedbackGeneratorPreviewConfiguration");
         Class generatorClass = NSClassFromString(@"_UIStatesFeedbackGenerator");
         SEL configSelector = NSSelectorFromString(@"defaultConfiguration");
@@ -369,7 +403,7 @@ static void D3TCommitPresentedPreview(UIContextMenuInteraction *interaction,
             ((void (*)(id, SEL, id))objc_msgSend)(strongInteraction, tappedSelector,
                                                   strongPresentation);
         }
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO)) {
+        if (D3TSettings.diagnosticLogging) {
             NSString *message = [NSString stringWithFormat:
                 @"commit source=%@ route=%@ bundle=%@ view=%@ force=%.3f",
                 source, strongAction ? @"action" : @"bridge",
@@ -411,7 +445,7 @@ static void D3TEvaluatePresentedPop(UIContextMenuInteraction *interaction,
         ? ((NSInteger (*)(id, SEL))objc_msgSend)(historical, stateSelector) : 0;
     double elapsed = timestamp - presState.armedAt;
     if ((forceStage >= 3 || force >= 5.5) && !presState.tracedHighForce &&
-        D3TPreference(CFSTR("DiagnosticLogging"), NO)) {
+        D3TSettings.diagnosticLogging) {
         presState.tracedHighForce = YES;
         NSString *message = [NSString stringWithFormat:
             @"threshold source=%@ bundle=%@ view=%@ force=%.3f stage=%ld elapsed=%.3f route=%@",
@@ -489,7 +523,7 @@ static void D3TUseNativeForceDriver(UIContextMenuInteraction *interaction) {
     }
 
     NSMutableArray *drivers = [NSMutableArray arrayWithObject:forceDriver];
-    BOOL fallback = D3TPreference(CFSTR("HapticTouchFallback"), NO);
+    BOOL fallback = D3TSettings.hapticTouchFallback;
     BOOL retainedLongPress = NO;
     for (id driver in baselineDrivers) {
         if (driver == forceDriver) continue;
@@ -511,7 +545,7 @@ static void D3TUseNativeForceDriver(UIContextMenuInteraction *interaction) {
     id installedOverride = ((id (*)(id, SEL))objc_msgSend)(presentation, overrideDrivers);
     objc_setAssociatedObject(interaction, &kOwnedDriversAssociation, installedOverride,
                              OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    if (D3TPreference(CFSTR("DiagnosticLogging"), NO)) {
+    if (D3TSettings.diagnosticLogging) {
         NSMutableArray<NSString *> *names = [NSMutableArray arrayWithCapacity:drivers.count];
         for (id driver in drivers) [names addObject:NSStringFromClass([driver class])];
         NSLog(@"D3T_DRIVER attach bundle=%@ view=%@ fallback=%d drivers=%@",
@@ -537,7 +571,7 @@ static void D3TRestoreOriginalDrivers(UIContextMenuInteraction *interaction) {
     if (ownedDrivers && currentOverride == ownedDrivers) {
         id restored = originalDrivers == NSNull.null ? nil : originalDrivers;
         ((void (*)(id, SEL, id))objc_msgSend)(interaction, setDrivers, restored);
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO)) {
+        if (D3TSettings.diagnosticLogging) {
             NSLog(@"D3T_DRIVER restore bundle=%@ view=%@ originalOverride=%d",
                   NSBundle.mainBundle.bundleIdentifier,
                   NSStringFromClass([interaction.view class]), restored != nil);
@@ -646,7 +680,7 @@ static void D3TRestoreOriginalDrivers(UIContextMenuInteraction *interaction) {
         }
     }
     if (forceStage >= 3 && !state.tracedHighForce &&
-        D3TPreference(CFSTR("DiagnosticLogging"), NO)) {
+        D3TSettings.diagnosticLogging) {
         state.tracedHighForce = YES;
         UIContextMenuInteraction *probe = state.interaction;
         SEL presentationsSelector = NSSelectorFromString(@"presentationsByIdentifier");
@@ -787,10 +821,9 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 %hook _UIKeyboardTextSelectionGestureController
 
 - (BOOL)shouldAddForceGesture {
-    if (D3TPreference(CFSTR("DiagnosticLogging"), NO)) NSLog(@"D3T_KB shouldAddForceGesture");
+    if (D3TSettings.diagnosticLogging) NSLog(@"D3T_KB shouldAddForceGesture");
     D3TKeyboardTrace(@"shouldAddForceGesture called");
-    if (D3TPreference(CFSTR("Enabled"), YES) &&
-        D3TPreference(CFSTR("KeyboardTrackpadEnabled"), YES)) return YES;
+    if (D3TSettings.enabled && D3TSettings.keyboardTrackpadEnabled) return YES;
     return %orig;
 }
 
@@ -800,24 +833,25 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 }
 
 - (id)addLongPressTextSelectionInteractionsToView:(UIView *)view {
-    if (D3TPreference(CFSTR("DiagnosticLogging"), NO))
+    if (D3TSettings.diagnosticLogging)
         NSLog(@"D3T_KB addLongPress view=%@", NSStringFromClass(view.class));
     D3TKeyboardTrace([NSString stringWithFormat:@"addLongPress view=%@", NSStringFromClass(view.class)]);
-    if (!D3TPreference(CFSTR("Enabled"), YES) ||
-        !D3TPreference(CFSTR("KeyboardTrackpadEnabled"), YES) || !view) return %orig;
+    if (!D3TSettings.enabled || !D3TSettings.keyboardTrackpadEnabled) return %orig;
+    BOOL pressureOnly = !D3TSettings.hapticTouchFallback;
+    if (!view) return pressureOnly ? nil : %orig;
     SEL supportsForce = NSSelectorFromString(@"shouldAddForceGesture");
     SEL addForce = NSSelectorFromString(@"addOneFingerTextSelectionInteractionsToView:");
     id controller = self;
     if (![controller respondsToSelector:supportsForce] ||
         !((BOOL (*)(id, SEL))objc_msgSend)(controller, supportsForce) ||
-        ![controller respondsToSelector:addForce]) return %orig;
+        ![controller respondsToSelector:addForce]) return pressureOnly ? nil : %orig;
     D3TInstallingKeyboardForceOnly = YES;
     id interaction = ((id (*)(id, SEL, id))objc_msgSend)(controller, addForce, view);
     D3TInstallingKeyboardForceOnly = NO;
     D3TKeyboardTrace([NSString stringWithFormat:@"forceInstall result=%@ interactions=%@ gestures=%@",
         NSStringFromClass([interaction class]), [view.interactions valueForKey:@"class"],
         [view.gestureRecognizers valueForKey:@"class"]]);
-    return interaction ?: %orig;
+    return interaction ?: (pressureOnly ? nil : %orig);
 }
 
 %end
@@ -825,7 +859,7 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 %hook UIKeyboardLayoutStar
 
 - (void)setTrackpadMode:(BOOL)enabled animated:(BOOL)animated {
-    if (D3TPreference(CFSTR("DiagnosticLogging"), NO))
+    if (D3TSettings.diagnosticLogging)
         NSLog(@"D3T_KB setTrackpadMode enabled=%d", enabled);
     D3TKeyboardTrace([NSString stringWithFormat:@"setTrackpadMode enabled=%d animated=%d", enabled, animated]);
     %orig;
@@ -837,10 +871,9 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 
 - (void)longPressGestureWithState:(NSInteger)gestureState
                  withTranslation:(CGPoint)translation touchCount:(NSUInteger)count {
-    if (D3TPreference(CFSTR("Enabled"), YES) &&
-        D3TPreference(CFSTR("KeyboardTrackpadEnabled"), YES) &&
-        !D3TPreference(CFSTR("HapticTouchFallback"), NO)) {
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO) &&
+    if (D3TSettings.enabled && D3TSettings.keyboardTrackpadEnabled &&
+        !D3TSettings.hapticTouchFallback) {
+        if (D3TSettings.diagnosticLogging &&
             gestureState == UIGestureRecognizerStateBegan)
             NSLog(@"D3T_KB suppressed remote duration activation bundle=%@",
                   NSBundle.mainBundle.bundleIdentifier);
@@ -855,10 +888,9 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
         [recognizer respondsToSelector:longPressOnlySelector] &&
         ((BOOL (*)(id, SEL))objc_msgSend)(recognizer, longPressOnlySelector);
     if (isDurationRecognizer &&
-        D3TPreference(CFSTR("Enabled"), YES) &&
-        D3TPreference(CFSTR("KeyboardTrackpadEnabled"), YES) &&
-        !D3TPreference(CFSTR("HapticTouchFallback"), NO)) {
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO) &&
+        D3TSettings.enabled && D3TSettings.keyboardTrackpadEnabled &&
+        !D3TSettings.hapticTouchFallback) {
+        if (D3TSettings.diagnosticLogging &&
             recognizer.state == UIGestureRecognizerStateBegan)
             NSLog(@"D3T_KB suppressed 0.375s trackpad activation bundle=%@ recognizer=%@",
                   NSBundle.mainBundle.bundleIdentifier, NSStringFromClass(recognizer.class));
@@ -870,7 +902,7 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 - (void)oneFingerForcePress:(UIGestureRecognizer *)recognizer {
     objc_setAssociatedObject(self, &kKeyboardForceActiveAssociation, @YES,
                              OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    if (D3TPreference(CFSTR("DiagnosticLogging"), NO) &&
+    if (D3TSettings.diagnosticLogging &&
         recognizer.state == UIGestureRecognizerStateBegan)
         NSLog(@"D3T_KB force began bundle=%@ recognizer=%@",
               NSBundle.mainBundle.bundleIdentifier, NSStringFromClass(recognizer.class));
@@ -887,12 +919,11 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 - (void)oneFingerForcePan:(UIGestureRecognizer *)recognizer {
     BOOL pressureActivated =
         [objc_getAssociatedObject(self, &kKeyboardForceActiveAssociation) boolValue];
-    BOOL pressureOnly = D3TPreference(CFSTR("Enabled"), YES) &&
-        D3TPreference(CFSTR("KeyboardTrackpadEnabled"), YES) &&
-        !D3TPreference(CFSTR("HapticTouchFallback"), NO);
+    BOOL pressureOnly = D3TSettings.enabled && D3TSettings.keyboardTrackpadEnabled &&
+        !D3TSettings.hapticTouchFallback;
     UIGestureRecognizerState state = recognizer.state;
     if (pressureOnly && !pressureActivated) {
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO) &&
+        if (D3TSettings.diagnosticLogging &&
             state == UIGestureRecognizerStateBegan)
             NSLog(@"D3T_KB suppressed pre-force pan bundle=%@",
                   NSBundle.mainBundle.bundleIdentifier);
@@ -909,14 +940,14 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 
 - (void)_configureLongPressRecognizer:(UIGestureRecognizer *)recognizer {
     %orig;
-    if (D3TPreference(CFSTR("DiagnosticLogging"), NO))
+    if (D3TSettings.diagnosticLogging)
         NSLog(@"D3T_KB configured duration gesture=%@ bundle=%@",
               NSStringFromClass(recognizer.class), NSBundle.mainBundle.bundleIdentifier);
 }
 
 - (void)_configureOneFingerForcePressRecognizer:(UIGestureRecognizer *)recognizer {
     %orig;
-    if (D3TPreference(CFSTR("DiagnosticLogging"), NO))
+    if (D3TSettings.diagnosticLogging)
         NSLog(@"D3T_KB configured force gesture=%@ bundle=%@",
               NSStringFromClass(recognizer.class), NSBundle.mainBundle.bundleIdentifier);
 }
@@ -930,8 +961,8 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 %hook CCUIContentModuleContainerViewController
 
 - (NSUInteger)activationStyleForClickPresentationInteraction:(id)interaction {
-    if (D3TShouldUseSystemForce(CFSTR("ControlCenterEnabled"))) {
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO))
+    if (D3TShouldUseSystemForce(D3TSettings.controlCenterEnabled)) {
+        if (D3TSettings.diagnosticLogging)
             NSLog(@"D3T_SYSTEM Control Center force activation view=%@",
                   NSStringFromClass([interaction view].class));
         return 4;
@@ -944,8 +975,8 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 %hook CCUIContentModuleDetailClickPresentationInteractionManager
 
 - (NSUInteger)activationStyleForClickPresentationInteraction:(id)interaction {
-    if (D3TShouldUseSystemForce(CFSTR("ControlCenterEnabled"))) {
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO))
+    if (D3TShouldUseSystemForce(D3TSettings.controlCenterEnabled)) {
+        if (D3TSettings.diagnosticLogging)
             NSLog(@"D3T_SYSTEM Control Center detail force activation view=%@",
                   NSStringFromClass([interaction view].class));
         return 4;
@@ -962,8 +993,8 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 %hook PLClickPresentationInteractionManager
 
 - (NSUInteger)activationStyleForClickPresentationInteraction:(id)interaction {
-    if (D3TShouldUseSystemForce(CFSTR("NotificationsEnabled"))) {
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO))
+    if (D3TShouldUseSystemForce(D3TSettings.notificationsEnabled)) {
+        if (D3TSettings.diagnosticLogging)
             NSLog(@"D3T_SYSTEM notification force activation view=%@",
                   NSStringFromClass([interaction view].class));
         return 1;
@@ -980,8 +1011,8 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 %hook CSProminentButtonControl
 
 - (NSUInteger)_clickInteractionDefaultDriverType:(id)interaction {
-    if (D3TShouldUseSystemForce(CFSTR("LockScreenEnabled"))) {
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO)) {
+    if (D3TShouldUseSystemForce(D3TSettings.lockScreenEnabled)) {
+        if (D3TSettings.diagnosticLogging) {
             NSString *message = [NSString stringWithFormat:
                 @"Lock Screen force driver control=%@ interaction=%@",
                 NSStringFromClass([(id)self class]),
@@ -1000,6 +1031,9 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 
 %ctor {
     if (!D3TSupportsCurrentBuild()) return;
+    D3TBundleIdentifier = [NSBundle.mainBundle.bundleIdentifier copy];
+    CFPreferencesAppSynchronize(CFSTR("org.restore3dtouch.preferences"));
+    D3TReloadPreferences();
     Class interactionClass = NSClassFromString(@"UIContextMenuInteraction");
     if (!interactionClass ||
         !class_getInstanceMethod(interactionClass, NSSelectorFromString(@"didMoveToView:")) ||
@@ -1021,8 +1055,9 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
         // Preferences are changed in Settings while this app is inactive.
         // Refresh only on return, when no menu touch is in flight.
         CFPreferencesAppSynchronize(CFSTR("org.restore3dtouch.preferences"));
+        D3TReloadPreferences();
         BOOL enabled = D3TEnabledForCurrentProcess();
-        BOOL fallback = D3TPreference(CFSTR("HapticTouchFallback"), NO);
+        BOOL fallback = D3TSettings.hapticTouchFallback;
         BOOL popEnabled = D3TShouldEnablePop();
         if (D3THasPreviousSettings && enabled == D3TLastEnabled &&
             fallback == D3TLastFallback && popEnabled == D3TPopEnabled) return;
@@ -1045,7 +1080,7 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
         class_getInstanceMethod(NSClassFromString(@"_UIKeyboardTextSelectionInteraction"),
             NSSelectorFromString(@"_configureLongPressRecognizer:"))) {
         %init(NativeKeyboardForce);
-        if (D3TPreference(CFSTR("DiagnosticLogging"), NO))
+        if (D3TSettings.diagnosticLogging)
             NSLog(@"D3T_KB hook installed bundle=%@", NSBundle.mainBundle.bundleIdentifier);
     }
     if (class_getInstanceMethod(NSClassFromString(@"_UIForceClickInteractionDriver"),

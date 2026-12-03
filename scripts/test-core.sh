@@ -1,10 +1,20 @@
 #!/bin/sh
 set -eu
 
-project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+project_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$project_root"
 mkdir -p build
 clang -std=c11 -O2 -Wall -Wextra -Werror \
     Core/PressureRecognizer.c Tests/PressureRecognizerTests.c \
     -lm -o build/pressure-recognizer-tests
 build/pressure-recognizer-tests
+
+if clang -std=c11 -O1 -g -Wall -Wextra -Werror \
+    -fsanitize=address,undefined -fno-omit-frame-pointer \
+    Core/PressureRecognizer.c Tests/PressureRecognizerTests.c \
+    -lm -o build/pressure-recognizer-tests-sanitized 2>/dev/null; then
+    ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 \
+        build/pressure-recognizer-tests-sanitized
+else
+    echo "AddressSanitizer/UndefinedBehaviorSanitizer unavailable; sanitized run skipped" >&2
+fi

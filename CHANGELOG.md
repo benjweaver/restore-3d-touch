@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 0.1.0-alpha47 - 2026-12-02
+
+- Cache feature preferences, application exclusions, and bundle identity outside
+  touch-sample paths; refresh the snapshot through existing Darwin and foreground
+  notifications.
+- Keep keyboard pressure-only mode pressure-only when a force interaction cannot
+  be installed instead of restoring the stock duration recognizer.
+- Use the package's actual rootless MobileSubstrate paths for disable and uninstall,
+  and keep rollback packages in the device's normal mobile data directory.
+- Require a validated last-known-good package for the first scripted upgrade and
+  reject unsafe package-version characters before constructing the SSH command.
+
+## 0.1.0-alpha46 - 2026-12-02
+
+- Add original Settings artwork and identify Ben Weaver as package author and
+  maintainer.
+- Validate package metadata, rootless paths, plists, arm64 and arm64e slices, and
+  removed animation symbols before deployment.
+- Expand pressure-recognizer coverage with exact boundaries, invalid values,
+  deterministic sequences, and AddressSanitizer/UndefinedBehaviorSanitizer runs.
+- Verify package identity and hash on both sides of SSH deployment, retain the
+  current and last-known-good packages, and add explicit disable, reinstall,
+  uninstall, and device-state checks.
+- Bring release, compatibility, architecture, testing, and recovery documents in
+  line with the guarded alpha45 behavior and its remaining physical test gaps.
+
 ## 0.1.0-alpha45 - 2026-12-02
 
 - Delete the custom iOS 12 Home Screen animation feature, including its display

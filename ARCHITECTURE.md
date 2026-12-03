@@ -1,18 +1,17 @@
 # Architecture
 
-## Current components
+## Current implementation
 
-- `Diagnostic/`: native UIKit app that captures event-delivered `UITouch.force`, `maximumPossibleForce`, timestamps, and a five-second in-memory graph. It also hosts an isolated legacy previewing view. Diagnostic-only transition tracing found the physical-force provider active through Peek and Pop on the test phone. The app never substitutes touch duration or contact area for pressure.
-- `Core/PressureRecognizer`: event-driven, allocation-free recognition of activation, Peek, Pop, release, cancellation, and reset from normalized physical force. It has no clock, polling loop, logging, or platform dependency. Its current thresholds are supplied by the caller; calibration is pending.
-- `Tweak/`: a narrow Logos hook on `UIContextMenuInteraction -didMoveToView:`. On the exact primary model/build, it attaches Apple's existing `_UIForceClickInteractionDriver` to enabled interactions. The SpringBoard branch requires an `SBIconView`; the diagnostic branch is isolated to its bundle ID. All switches default off.
-- `Preferences/`: a native PreferenceLoader bundle for the global, diagnostic, Home Screen, and Haptic Touch fallback switches. A process restart is currently needed for an already attached interaction to read changed settings.
-- `scripts/`: repeatable build, SSH deployment, local diagnostic deployment, crash-listing, and package rollback commands. No device credentials are stored.
+- `Diagnostic/` is a native UIKit app. It displays event-delivered `UITouch.force`, `maximumPossibleForce`, touch lifecycle, and a short in-memory graph. It also contains isolated modern-menu and legacy-preview probes. It does not estimate pressure from duration or contact area.
+- `Core/PressureRecognizer` is an allocation-free, event-driven state machine for normalized force, with activation, Peek, Pop, release, cancellation, and reset. The current system hooks prefer Apple’s retained drivers; this shared recognizer is not the source of UIKit menu thresholds.
+- `Tweak/Tweak.xm` installs guarded hooks for context menus, SpringBoard interactions, keyboard force gestures, Control Center, notifications, and prominent Lock Screen controls. It adds Apple’s physical-force driver or selects the retained force path only after checking the relevant runtime class and selector.
+- The tweak is gated to `iPhone11,6` and build `22H20`. Injection is filtered to UIKit, SpringBoard, Safari, InputUI, and the diagnostic bundle. Other devices and builds keep stock behavior.
+- Feature preferences currently default on, Haptic Touch fallback defaults off, and diagnostic logging defaults off. A Darwin notification refreshes settings in injected processes. Some interaction objects may retain cached drivers until their app or SpringBoard is relaunched.
+- `Preferences/` supplies the PreferenceLoader bundle and per-feature switches. The custom iOS 12 Home Screen animation code was removed; Home Screen quick actions use native system presentation.
+- `scripts/` provides local build, device deployment, crash listing, rollback, and core-test commands. Credentials are supplied through the environment or SSH configuration, not stored in source.
 
-## Intended integration order
+## Boundaries
 
-1. Measure the installed native force driver's activation timing and threshold from controlled physical touch records.
-2. Validate Home Screen quick actions with the icon-only hook and fallback disabled.
-3. Reconstruct original Peek and Pop pressure-driven preview and commit transitions from iOS 12 binaries, adapting surviving 22H20 native components where available.
-4. Add keyboard, Lock Screen, Control Center, other apps, and older-OS adapters only after each integration is verified.
+The tweak reuses native drivers and presentation paths where verified. The diagnostic’s classic preview probe demonstrates UIKit’s surviving pressure-responsive Peek and Pop implementation, but it does not prove every app has a compatible preview or commit path. A Pop bridge only commits previews that expose a verified native action or commit callback.
 
-The device uses Dopamine rootless and ElleKit. The package is `iphoneos-arm64`; the primary XS Max build gate prevents this implementation from activating on other devices or OS builds. The shared C recognizer is not yet used by the UIKit hook because UIKit's own surviving force recognizer is preferred.
+The compatibility gate is intentionally narrower than the project’s hardware/OS research targets. The shared C state machine and static research do not establish compatibility with iOS 15–17, other XS variants, or other jailbreak injectors.

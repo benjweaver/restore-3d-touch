@@ -1,8 +1,17 @@
 # Roadmap
 
-1. **iOS 18.7 evidence:** inspect 22H20 UIKitCore and SpringBoardHome; connect the XS Max; measure live pressure and native driver selection.
-2. **Minimum tweak:** implement narrow verified hooks, feature kill switches, build/package/deploy/rollback workflow, Home Screen quick actions, and UIKit menus.
-3. **Original interaction:** trace iOS 12 preview animation and commit behavior, restore native pressure-driven Peek and Pop where possible.
-4. **Other surfaces:** keyboard, Lock Screen, Control Center, notifications, Safari, Photos, and compatible apps, each enabled after independent device validation.
-5. **Compatibility:** iOS 17, 16, and 15 with version adapters only where binary/runtime evidence requires them.
-6. **Hardening:** gesture conflict testing, accessibility, performance, recovery, package and license review, and owner acceptance before release.
+## Current release candidate
+
+The alpha45 baseline is usable on the primary XS Max, and the custom Home Screen animation experiment has been removed. Alpha47 is the release-candidate hardening build. The next work is to install it, verify recovery, and run the remaining acceptance checks before calling it a release.
+
+1. Finish package metadata, Settings icon, package validation, and rollback verification.
+2. Complete physical checks for keyboard, UIKit previews and commits, Home Screen gesture conflicts, Control Center, Lock Screen, and notifications.
+3. Measure latency, false activations, CPU/memory overhead, and idle impact against a tweak-disabled baseline.
+4. Settle the source license with the project owner; prepare release notes and a tagged package only after acceptance.
+
+## After the primary target
+
+1. Investigate iOS 17, then iOS 16 and 15, using each release’s framework binaries and a matching jailbreak test environment.
+2. Add a compatibility adapter only when runtime or binary evidence shows a real class, selector, or behavior difference.
+3. Test additional pressure-capable devices and arm64/arm64e package behavior.
+4. Revisit remaining system and app interactions only where a native pressure path and a reliable commit route exist.
