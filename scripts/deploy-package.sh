@@ -97,14 +97,14 @@ test "$(/var/jb/usr/bin/dpkg-deb --field "$stage" Architecture)" = iphoneos-arm6
 test "$(/var/jb/usr/bin/dpkg-deb --field "$stage" Version)" = "$expected_version"
 
 mkdir -p "$archive"
-if test -f "$current"; then
-    cp -f "$current" "$previous"
-elif test "$rollback_stage" != none; then
+if test "$rollback_stage" != none; then
     test "$(hash_file "$rollback_stage")" = "$expected_rollback_hash"
     test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Package)" = org.restore3dtouch.native
     test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Architecture)" = iphoneos-arm64
     test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Version)" = "$expected_rollback_version"
     cp -f "$rollback_stage" "$previous"
+elif test -f "$current"; then
+    cp -f "$current" "$previous"
 elif ! test -f "$previous"; then
     echo "No last-known-good package is available; set ROLLBACK_PACKAGE" >&2
     exit 1

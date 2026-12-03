@@ -8,7 +8,7 @@ fi
 
 project_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 package=$1
-"$project_root/scripts/validate-package-version.sh" '1:0.1.0~alpha47-1'
+"$project_root/scripts/validate-package-version.sh" '1:0.1.0~alpha48-1'
 if "$project_root/scripts/validate-package-version.sh" "0.1'; touch /tmp/unsafe; #"; then
     echo "Unsafe package version was accepted" >&2
     exit 1
@@ -35,10 +35,18 @@ package_hash=$(shasum -a 256 "$package" | awk '{print $1}')
 grep -F '<StrictHostKeyChecking=yes>' "$transport_log" >/dev/null
 grep -F "/var/jb/tmp/restore3dtouch-$package_hash.deb" "$transport_log" >/dev/null
 grep -F "/var/jb/tmp/restore3dtouch-rollback-$package_hash.deb" "$transport_log" >/dev/null
-grep -F '0.1.0~alpha47' "$transport_log" >/dev/null
+grep -F '0.1.0~alpha48' "$transport_log" >/dev/null
 grep -F "test \"\$(/var/jb/usr/bin/dpkg-deb --field \"\$stage\" Package)\" = org.restore3dtouch.native" \
     "$transport_log" >/dev/null
 grep -F 'archive=/var/mobile/Library/Restore3DTouch/packages' "$transport_log" >/dev/null
+rollback_precedence_line=$(grep -n -F 'rollback_stage" != none; then' \
+    "$project_root/scripts/deploy-package.sh" | head -n 1 | cut -d: -f1)
+current_archive_line=$(grep -n -F 'current"; then' \
+    "$project_root/scripts/deploy-package.sh" | head -n 1 | cut -d: -f1)
+if [ "$rollback_precedence_line" -ge "$current_archive_line" ]; then
+    echo "Explicit rollback package does not take precedence over the current archive" >&2
+    exit 1
+fi
 grep -F 'No last-known-good package is available; set ROLLBACK_PACKAGE' \
     "$transport_log" >/dev/null
 

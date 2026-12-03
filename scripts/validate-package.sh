@@ -2,14 +2,42 @@
 set -eu
 
 rollback_package=false
-if [ "${1:-}" = --rollback ]; then
-    rollback_package=true
-    shift
-fi
+package_scheme=rootless
+while [ "$#" -gt 1 ]; do
+    case "$1" in
+        --rollback)
+            rollback_package=true
+            shift
+            ;;
+        --scheme)
+            package_scheme=$2
+            shift 2
+            ;;
+        *) break ;;
+    esac
+done
 if [ "$#" -ne 1 ]; then
-    echo "Usage: $0 [--rollback] package.deb" >&2
+    echo "Usage: $0 [--rollback] [--scheme rootless|rootful] package.deb" >&2
     exit 2
 fi
+case "$package_scheme" in
+    rootless)
+        expected_architecture=iphoneos-arm64
+        expected_minimum_os=15.0
+        expected_minimum_firmware='firmware (>= 15.0)'
+        install_prefix=var/jb
+        ;;
+    rootful)
+        expected_architecture=iphoneos-arm
+        expected_minimum_os=13.0
+        expected_minimum_firmware='firmware (>= 13.0)'
+        install_prefix=
+        ;;
+    *)
+        echo "Unknown package scheme: $package_scheme" >&2
+        exit 2
+        ;;
+esac
 
 package=$(cd -- "$(dirname -- "$1")" && pwd)/$(basename -- "$1")
 if [ ! -f "$package" ]; then
@@ -17,7 +45,7 @@ if [ ! -f "$package" ]; then
     exit 1
 fi
 
-for tool in ar tar xz plutil lipo strings rg awk sips; do
+for tool in ar tar xz plutil lipo strings rg awk sips xcrun; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "Required tool not found: $tool" >&2
         exit 1
@@ -77,34 +105,61 @@ field() {
 package_id=$(field Package)
 version=$(field Version)
 architecture=$(field Architecture)
+depends=$(field Depends)
+dependency_present() {
+    printf '%s\n' "$depends" | awk -F ',' -v expected="$1" '
+        {
+            for (i = 1; i <= NF; i++) {
+                dependency = $i
+                sub(/^[[:space:]]+/, "", dependency)
+                sub(/[[:space:]]+$/, "", dependency)
+                if (dependency == expected) found = 1
+            }
+        }
+        END { exit found ? 0 : 1 }
+    '
+}
 [ "$package_id" = "org.restore3dtouch.native" ] || {
     echo "Unexpected Package field: ${package_id:-missing}" >&2
     exit 1
 }
 [ -n "$version" ] || { echo "Missing Version field" >&2; exit 1; }
-[ "$architecture" = "iphoneos-arm64" ] || {
+[ "$architecture" = "$expected_architecture" ] || {
     echo "Unexpected Architecture field: ${architecture:-missing}" >&2
     exit 1
 }
+dependency_present "$expected_minimum_firmware" || {
+    echo "Missing $package_scheme minimum firmware dependency: $expected_minimum_firmware" >&2
+    exit 1
+}
+if [ "$rollback_package" = false ]; then
+    dependency_present 'firmware (<< 19.0)' || {
+        echo "Missing maximum firmware dependency: firmware (<< 19.0)" >&2
+        exit 1
+    }
+fi
 
 data_root="$temporary_directory/data"
-tweak="$data_root/var/jb/Library/MobileSubstrate/DynamicLibraries/Restore3DTouch.dylib"
-[ -f "$tweak" ] || { echo "Missing rootless tweak dylib" >&2; exit 1; }
-[ -f "$data_root/var/jb/Library/MobileSubstrate/DynamicLibraries/Restore3DTouch.plist" ] || {
+install_root="$data_root${install_prefix:+/$install_prefix}"
+tweak_directory="$install_root/Library/MobileSubstrate/DynamicLibraries"
+preference_loader_directory="$install_root/Library/PreferenceLoader/Preferences"
+preference_bundle="$install_root/Library/PreferenceBundles/Restore3DTouchPrefs.bundle"
+tweak="$tweak_directory/Restore3DTouch.dylib"
+[ -f "$tweak" ] || { echo "Missing $package_scheme tweak dylib" >&2; exit 1; }
+[ -f "$tweak_directory/Restore3DTouch.plist" ] || {
     echo "Missing tweak filter plist" >&2
     exit 1
 }
-[ -f "$data_root/var/jb/Library/PreferenceLoader/Preferences/Restore3DTouch.plist" ] || {
+[ -f "$preference_loader_directory/Restore3DTouch.plist" ] || {
     echo "Missing PreferenceLoader entry" >&2
     exit 1
 }
-preference_bundle="$data_root/var/jb/Library/PreferenceBundles/Restore3DTouchPrefs.bundle"
 [ -f "$preference_bundle/Info.plist" ] && [ -f "$preference_bundle/Root.plist" ] || {
     echo "Missing preference bundle metadata" >&2
     exit 1
 }
 if [ "$rollback_package" = false ]; then
-    preference_entry="$data_root/var/jb/Library/PreferenceLoader/Preferences/Restore3DTouch.plist"
+    preference_entry="$preference_loader_directory/Restore3DTouch.plist"
     entry_icon=$(plutil -extract entry.icon raw "$preference_entry")
     [ "$entry_icon" = "icon.png" ] || {
         echo "Unexpected PreferenceLoader icon: ${entry_icon:-missing}" >&2
@@ -126,8 +181,8 @@ if [ "$rollback_package" = false ]; then
 fi
 
 for plist in \
-    "$data_root/var/jb/Library/MobileSubstrate/DynamicLibraries/Restore3DTouch.plist" \
-    "$data_root/var/jb/Library/PreferenceLoader/Preferences/Restore3DTouch.plist" \
+    "$tweak_directory/Restore3DTouch.plist" \
+    "$preference_loader_directory/Restore3DTouch.plist" \
     "$preference_bundle/Info.plist" \
     "$preference_bundle/Root.plist"; do
     plutil -lint "$plist" >/dev/null || {
@@ -139,8 +194,21 @@ done
 architectures=$(lipo -archs "$tweak")
 case " $architectures " in *" arm64 "*) ;; *) echo "Tweak lacks arm64: $architectures" >&2; exit 1 ;; esac
 case " $architectures " in *" arm64e "*) ;; *) echo "Tweak lacks arm64e: $architectures" >&2; exit 1 ;; esac
+for binary_architecture in arm64 arm64e; do
+    minimum_os=$(xcrun vtool -show-build -arch "$binary_architecture" "$tweak" |
+        awk '/minos/ { print $2; exit }')
+    [ "$minimum_os" = "$expected_minimum_os" ] || {
+        echo "Unexpected $binary_architecture minimum OS: ${minimum_os:-missing}" >&2
+        exit 1
+    }
+done
 
 preference_architectures=$(lipo -archs "$preference_bundle/Restore3DTouchPrefs")
+if [ "$rollback_package" = false ]; then
+    case " $preference_architectures " in *" arm64 "*) ;;
+        *) echo "Preference bundle lacks arm64: $preference_architectures" >&2; exit 1 ;;
+    esac
+fi
 case " $preference_architectures " in *" arm64e "*) ;;
     *) echo "Preference bundle lacks arm64e: $preference_architectures" >&2; exit 1 ;;
 esac
@@ -150,4 +218,4 @@ if strings "$tweak" | rg -q 'D3THomeAnimation|D3THomePortal|D3TIconPortal'; then
     exit 1
 fi
 
-echo "Package validation passed: $package_id $version ($architecture; $architectures)"
+echo "Package validation passed: $package_id $version ($package_scheme; $architecture; $architectures)"

@@ -1,8 +1,8 @@
 # Native 3D Touch restoration
 
-This rootless jailbreak tweak reconnects real `UITouch.force` input to Apple’s retained force interaction drivers on supported interfaces. The primary target is an iPhone XS Max (`iPhone11,6`, arm64e) running iOS 18.7 build `22H20`. The build guard leaves other devices and builds on stock behavior.
+This jailbreak tweak reconnects real `UITouch.force` input to Apple’s retained force interaction drivers. The release artifact is rootless for iOS 15–18. The source also contains a rootful iOS 13–18 build path for contributors with Xcode 11.7 and matching test hardware. Runtime eligibility requires an allowlisted pressure-capable model, a supported OS for that model, UIKit’s force capability, and the private classes and selectors needed by each feature. Unsupported devices and unavailable feature paths stay stock.
 
-The alpha47 release candidate enables its supported features by default, disables Haptic Touch fallback, and injects into UIKit, SpringBoard, Safari, InputUI, and the diagnostic app. You can disable individual features in Settings → Native 3D Touch. Preferences refresh live; relaunch an affected app or SpringBoard if a particular interaction has cached its driver. The custom iOS 12 Home Screen animation experiment was removed because it reduced performance. Home Screen menus use Apple’s native presentation.
+The only physically tested target remains the iPhone XS Max (`iPhone11,6`, arm64e) on iOS 18.7 build `22H20`, using Dopamine rootless and ElleKit. Other listed combinations are experimental, not verified. Alpha48 enables supported features by default, disables Haptic Touch fallback, and keeps Apple’s native presentation instead of the removed custom Home Screen animation.
 
 ## Current findings
 
@@ -16,16 +16,19 @@ See [research](RESEARCH.md), [architecture](ARCHITECTURE.md), [compatibility](CO
 
 ## Build
 
-Requires Xcode, XcodeGen, Theos, and `ldid` on macOS. Theos may be installed in the ignored `.theos` directory or supplied through `THEOS`.
+Requires Xcode, XcodeGen, Theos, and `ldid` on macOS. Current Xcode builds the supported rootless iOS 15–18 release artifact. The optional rootful contribution path requires Xcode 11.7 because iOS 13 uses Apple’s legacy arm64e ABI on the XS family.
 
 ```sh
-./scripts/build-diagnostic.sh
-make package FINALPACKAGE=1
 ./scripts/test-core.sh
-./scripts/test-release.sh packages/package.deb
+./scripts/build-diagnostic.sh
+./scripts/build-packages.sh --rootless-only
+./scripts/test-release.sh --scheme rootless packages/rootless/package.deb
+# With Xcode 11.7 installed:
+LEGACY_DEVELOPER_DIR=/Applications/Xcode-11.7.app/Contents/Developer \
+  ./scripts/build-packages.sh
 ```
 
-The diagnostic app is written under `build/PressureDiagnostic/Build/Products/Release-iphoneos/`; the rootless Sileo-compatible package is written under `packages/`. See [deployment and recovery](DEPLOYMENT.md). Do not put device credentials in the repository.
+The release build writes the rootless artifact under `packages/rootless/`. Contributors can produce an experimental rootful artifact under `packages/rootful/` after supplying Xcode 11.7. See [deployment and recovery](DEPLOYMENT.md). Do not put device credentials in the repository.
 
 ## License and attribution
 

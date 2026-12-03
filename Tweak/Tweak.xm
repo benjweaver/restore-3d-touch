@@ -6,6 +6,8 @@
 
 #include <string.h>
 
+#include "../Core/DeviceEligibility.h"
+
 static char kForceDriverAssociation;
 static char kOriginalDriversAssociation;
 static char kOriginalAllDriversAssociation;
@@ -111,12 +113,11 @@ static BOOL D3TReadSystemString(const char *key, char *buffer, size_t capacity) 
            length <= capacity;
 }
 
-static BOOL D3TSupportsCurrentBuild(void) {
+static BOOL D3TSupportsCurrentDevice(void) {
     char model[64] = {0};
-    char build[64] = {0};
+    NSInteger majorVersion = NSProcessInfo.processInfo.operatingSystemVersion.majorVersion;
     return D3TReadSystemString("hw.machine", model, sizeof(model)) &&
-           D3TReadSystemString("kern.osversion", build, sizeof(build)) &&
-           strcmp(model, "iPhone11,6") == 0 && strcmp(build, "22H20") == 0;
+           D3TDeviceSupportsRestoration(model, (int)majorVersion);
 }
 
 static BOOL D3TReadPreference(CFStringRef key, BOOL defaultValue) {
@@ -174,6 +175,7 @@ static BOOL D3TEnabledForCurrentProcess(void) {
 
 static BOOL D3TShouldApplyToView(UIView *view) {
     if (!view || !D3TEnabledForCurrentProcess()) return NO;
+    if (view.traitCollection.forceTouchCapability != UIForceTouchCapabilityAvailable) return NO;
     if ([D3TBundleIdentifier isEqualToString:@"com.apple.springboard"]) {
         Class iconViewClass = NSClassFromString(@"SBIconView");
         if (iconViewClass && [view isKindOfClass:iconViewClass])
@@ -191,8 +193,16 @@ static BOOL D3TShouldEnablePop(void) {
            D3TEnabledForCurrentProcess() && D3TSettings.peekPopEnabled;
 }
 
-static BOOL D3TShouldUseSystemForce(BOOL featureEnabled) {
-    return D3TSettings.enabled && featureEnabled && !D3TSettings.hapticTouchFallback;
+static UIView *D3TInteractionView(id interaction) {
+    SEL viewSelector = @selector(view);
+    if (![interaction respondsToSelector:viewSelector]) return nil;
+    id view = ((id (*)(id, SEL))objc_msgSend)(interaction, viewSelector);
+    return [view isKindOfClass:UIView.class] ? (UIView *)view : nil;
+}
+
+static BOOL D3TShouldUseSystemForce(BOOL featureEnabled, UIView *view) {
+    return D3TSettings.enabled && featureEnabled && !D3TSettings.hapticTouchFallback &&
+        view.traitCollection.forceTouchCapability == UIForceTouchCapabilityAvailable;
 }
 
 static void D3TPreferencesChangedCallback(CFNotificationCenterRef center,
@@ -956,12 +966,13 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 
 %end
 
-%group ControlCenterForce
+%group ControlCenterModuleForce
 
 %hook CCUIContentModuleContainerViewController
 
 - (NSUInteger)activationStyleForClickPresentationInteraction:(id)interaction {
-    if (D3TShouldUseSystemForce(D3TSettings.controlCenterEnabled)) {
+    if (D3TShouldUseSystemForce(D3TSettings.controlCenterEnabled,
+                                D3TInteractionView(interaction))) {
         if (D3TSettings.diagnosticLogging)
             NSLog(@"D3T_SYSTEM Control Center force activation view=%@",
                   NSStringFromClass([interaction view].class));
@@ -972,10 +983,15 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 
 %end
 
+%end
+
+%group ControlCenterDetailForce
+
 %hook CCUIContentModuleDetailClickPresentationInteractionManager
 
 - (NSUInteger)activationStyleForClickPresentationInteraction:(id)interaction {
-    if (D3TShouldUseSystemForce(D3TSettings.controlCenterEnabled)) {
+    if (D3TShouldUseSystemForce(D3TSettings.controlCenterEnabled,
+                                D3TInteractionView(interaction))) {
         if (D3TSettings.diagnosticLogging)
             NSLog(@"D3T_SYSTEM Control Center detail force activation view=%@",
                   NSStringFromClass([interaction view].class));
@@ -993,7 +1009,8 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 %hook PLClickPresentationInteractionManager
 
 - (NSUInteger)activationStyleForClickPresentationInteraction:(id)interaction {
-    if (D3TShouldUseSystemForce(D3TSettings.notificationsEnabled)) {
+    if (D3TShouldUseSystemForce(D3TSettings.notificationsEnabled,
+                                D3TInteractionView(interaction))) {
         if (D3TSettings.diagnosticLogging)
             NSLog(@"D3T_SYSTEM notification force activation view=%@",
                   NSStringFromClass([interaction view].class));
@@ -1011,7 +1028,8 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 %hook CSProminentButtonControl
 
 - (NSUInteger)_clickInteractionDefaultDriverType:(id)interaction {
-    if (D3TShouldUseSystemForce(D3TSettings.lockScreenEnabled)) {
+    UIView *control = [(id)self isKindOfClass:UIView.class] ? (UIView *)self : nil;
+    if (D3TShouldUseSystemForce(D3TSettings.lockScreenEnabled, control)) {
         if (D3TSettings.diagnosticLogging) {
             NSString *message = [NSString stringWithFormat:
                 @"Lock Screen force driver control=%@ interaction=%@",
@@ -1030,15 +1048,10 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
 %end
 
 %ctor {
-    if (!D3TSupportsCurrentBuild()) return;
+    if (!D3TSupportsCurrentDevice()) return;
     D3TBundleIdentifier = [NSBundle.mainBundle.bundleIdentifier copy];
     CFPreferencesAppSynchronize(CFSTR("org.restore3dtouch.preferences"));
     D3TReloadPreferences();
-    Class interactionClass = NSClassFromString(@"UIContextMenuInteraction");
-    if (!interactionClass ||
-        !class_getInstanceMethod(interactionClass, NSSelectorFromString(@"didMoveToView:")) ||
-        !class_getInstanceMethod(interactionClass, NSSelectorFromString(@"setDrivers:")) ||
-        !NSClassFromString(@"_UIForceClickInteractionDriver")) return;
     D3TTrackedInteractions = [NSHashTable weakObjectsHashTable];
     CFNotificationCenterAddObserver(
         CFNotificationCenterGetDarwinNotifyCenter(),
@@ -1069,35 +1082,62 @@ static void D3TRefreshInteraction(UIContextMenuInteraction *interaction) {
             D3TRefreshInteraction(interaction);
         }
     }];
-    %init(NativeForceMenu);
+    Class interactionClass = NSClassFromString(@"UIContextMenuInteraction");
+    Class forceDriverClass = NSClassFromString(@"_UIForceClickInteractionDriver");
+    BOOL menuDriverAvailable = interactionClass && forceDriverClass &&
+        class_getInstanceMethod(interactionClass, NSSelectorFromString(@"didMoveToView:")) &&
+        class_getInstanceMethod(interactionClass, NSSelectorFromString(@"setDrivers:"));
+    if (menuDriverAvailable) %init(NativeForceMenu);
     Class keyboardClass = NSClassFromString(@"_UIKeyboardTextSelectionGestureController");
-    if (class_getInstanceMethod(keyboardClass,
+    Class keyboardInteractionClass = NSClassFromString(@"_UIKeyboardTextSelectionInteraction");
+    Class keyboardLayoutClass = NSClassFromString(@"UIKeyboardLayoutStar");
+    if (class_getInstanceMethod(keyboardClass, NSSelectorFromString(@"shouldAddForceGesture")) &&
+        class_getInstanceMethod(keyboardClass, NSSelectorFromString(@"_longPressAllowedForView:")) &&
+        class_getInstanceMethod(keyboardClass,
             NSSelectorFromString(@"addLongPressTextSelectionInteractionsToView:")) &&
         class_getInstanceMethod(keyboardClass,
             NSSelectorFromString(@"addOneFingerTextSelectionInteractionsToView:")) &&
-        class_getInstanceMethod(keyboardClass,
-            NSSelectorFromString(@"_longPressAllowedForView:")) &&
-        class_getInstanceMethod(NSClassFromString(@"_UIKeyboardTextSelectionInteraction"),
-            NSSelectorFromString(@"_configureLongPressRecognizer:"))) {
+        class_getInstanceMethod(keyboardLayoutClass,
+            NSSelectorFromString(@"setTrackpadMode:animated:")) &&
+        class_getInstanceMethod(keyboardInteractionClass,
+            NSSelectorFromString(@"longPressGestureWithState:withTranslation:touchCount:")) &&
+        class_getInstanceMethod(keyboardInteractionClass, NSSelectorFromString(@"panningGesture:")) &&
+        class_getInstanceMethod(keyboardInteractionClass,
+            NSSelectorFromString(@"oneFingerForcePress:")) &&
+        class_getInstanceMethod(keyboardInteractionClass,
+            NSSelectorFromString(@"oneFingerForcePan:")) &&
+        class_getInstanceMethod(keyboardInteractionClass,
+            NSSelectorFromString(@"_configureLongPressRecognizer:")) &&
+        class_getInstanceMethod(keyboardInteractionClass,
+            NSSelectorFromString(@"_configureOneFingerForcePressRecognizer:"))) {
         %init(NativeKeyboardForce);
         if (D3TSettings.diagnosticLogging)
             NSLog(@"D3T_KB hook installed bundle=%@", NSBundle.mainBundle.bundleIdentifier);
     }
-    if (class_getInstanceMethod(NSClassFromString(@"_UIForceClickInteractionDriver"),
-                                NSSelectorFromString(@"_handleGestureRecognizer:"))) {
+    if (menuDriverAvailable &&
+        class_getInstanceMethod(forceDriverClass, NSSelectorFromString(@"_handleGestureRecognizer:"))) {
         D3TPopHookInstalled = YES;
         D3TPopEnabled = D3TShouldEnablePop();
         %init(ExperimentalPop);
-        if (class_getInstanceMethod(
-                NSClassFromString(@"_UIContextMenuActionScrubbingHandoffGestureRecognizer"),
-                @selector(touchesMoved:withEvent:))) {
+        Class handoffClass =
+            NSClassFromString(@"_UIContextMenuActionScrubbingHandoffGestureRecognizer");
+        if (class_getInstanceMethod(handoffClass, @selector(touchesBegan:withEvent:)) &&
+            class_getInstanceMethod(handoffClass, @selector(touchesMoved:withEvent:)) &&
+            class_getInstanceMethod(handoffClass, @selector(touchesEnded:withEvent:)) &&
+            class_getInstanceMethod(handoffClass, @selector(touchesCancelled:withEvent:))) {
             %init(ExperimentalPopHandoff);
         }
     }
     Class controlCenterClass = NSClassFromString(@"CCUIContentModuleContainerViewController");
     if (class_getInstanceMethod(controlCenterClass,
             NSSelectorFromString(@"activationStyleForClickPresentationInteraction:"))) {
-        %init(ControlCenterForce);
+        %init(ControlCenterModuleForce);
+    }
+    Class controlCenterDetailClass =
+        NSClassFromString(@"CCUIContentModuleDetailClickPresentationInteractionManager");
+    if (class_getInstanceMethod(controlCenterDetailClass,
+            NSSelectorFromString(@"activationStyleForClickPresentationInteraction:"))) {
+        %init(ControlCenterDetailForce);
     }
     Class notificationClass = NSClassFromString(@"PLClickPresentationInteractionManager");
     if (class_getInstanceMethod(notificationClass,

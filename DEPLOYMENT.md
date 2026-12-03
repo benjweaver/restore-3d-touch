@@ -1,41 +1,42 @@
 # Local package deployment
 
-The research device is an iPhone XS Max `iPhone11,6` (D331pAP), arm64e, on iOS 18.7 build `22H20`. It uses Dopamine rootless with ElleKit 1.2, Sileo 2.5.1, and PreferenceLoader 2.3.3. The current package targets `iphoneos-arm64` and depends on the jailbreak injector’s `mobilesubstrate` virtual package.
+The research device is an iPhone XS Max `iPhone11,6` (D331pAP), arm64e, on iOS 18.7 build `22H20`. It uses Dopamine rootless with ElleKit 1.2, Sileo 2.5.1, and PreferenceLoader 2.3.3. This is the only physically tested environment.
 
-The current injection filter names UIKit, SpringBoard, Safari, InputUI, and the diagnostic app. The tweak’s exact model/build guard keeps unsupported targets on stock behavior. Main feature switches currently default on, Haptic Touch fallback and diagnostic logging default off. The Settings bundle sends a live preference notification; an interaction with cached state may require an app relaunch.
+The injection filter names UIKit, SpringBoard, Safari, InputUI, and the diagnostic app. Hardware/OS eligibility and per-feature class/selector checks keep unsupported paths stock. Main feature switches default on; Haptic Touch fallback and diagnostic logging default off.
 
 ## Build and validate
 
-Install Theos with its submodules in the ignored `.theos` directory or set `THEOS` to an existing installation. Xcode and `ldid` are required.
+Install Theos with its submodules in the ignored `.theos` directory or set `THEOS` to an existing installation. Current Xcode builds the rootless release artifact. Xcode 11.7 is needed only by contributors building the experimental rootful target with the legacy arm64e ABI.
 
 ```sh
 ./scripts/test-core.sh
 ./scripts/build-diagnostic.sh
-make clean FINALPACKAGE=1
-make package FINALPACKAGE=1
+./scripts/build-packages.sh --rootless-only
+LEGACY_DEVELOPER_DIR=/Applications/Xcode-11.7.app/Contents/Developer \
+  ./scripts/build-packages.sh
 ```
 
-The rootless `.deb` is written under `packages/`. Validate a package before installation:
+The release build writes the rootless artifact under `packages/rootless/`. A contributor with Xcode 11.7 can run the full build to also write an experimental rootful artifact under `packages/rootful/`. Validate each artifact that was actually built:
 
 ```sh
-./scripts/validate-package.sh packages/package.deb
-./scripts/test-release.sh packages/package.deb
+./scripts/test-release.sh --scheme rootless packages/rootless/package.deb
+./scripts/test-release.sh --scheme rootful packages/rootful/package.deb
 ```
 
 To install over SSH, first verify the host key and keep it in `build/device_known_hosts`. Set the device address and run:
 
 ```sh
-DEVICE_HOST=your-device-address ./scripts/deploy-package.sh packages/package.deb
+DEVICE_HOST=your-device-address ./scripts/deploy-package.sh packages/rootless/package.deb
 ```
 
 On the first deployment from an older manually installed build, supply that known-good package explicitly:
 
 ```sh
-DEVICE_HOST=your-device-address ROLLBACK_PACKAGE=packages/known-good.deb \
-  ./scripts/deploy-package.sh packages/package.deb
+DEVICE_HOST=your-device-address ROLLBACK_PACKAGE=packages/rootless/known-good.deb \
+  ./scripts/deploy-package.sh packages/rootless/package.deb
 ```
 
-The script validates candidate and rollback identity, architecture, version, and hash before installation. It retains the previously deployed package on later runs and refuses a first scripted upgrade without a recovery package. It does not store credentials. The same package can be installed locally through Sileo.
+The SSH workflow intentionally targets the verified rootless research device. Rootful packages use `/Library` paths and should be installed through their target jailbreak’s package manager until a matching recovery workflow is physically tested. Both variants share one package identifier; compatible package managers select the matching architecture.
 
 To install the separate diagnostic app:
 
@@ -76,4 +77,4 @@ does not upload them.
 
 ## Release boundary
 
-The source license, public repository hosting, and any package repository or public release remain decisions for the project owner. A successful build or install does not establish compatibility beyond the primary device/build; see [TESTING.md](TESTING.md).
+The source license, public repository hosting, and any package repository or public release remain decisions for the project owner. A successful build establishes package structure, not physical compatibility; see [TESTING.md](TESTING.md).

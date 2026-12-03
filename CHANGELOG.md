@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.1.0-alpha48 - 2026-12-03
+
+- Replace the single iPhone XS Max/iOS 18.7 build guard with an explicit genuine
+  3D Touch device and OS matrix, UIKit force-capability checks, and independent
+  class and selector gates for each feature so unavailable paths retain stock
+  behavior.
+- Add rootless iOS 15–18 and rootful iOS 13–18 package workflows, including
+  package-layout, architecture, deployment-target, and binary-slice validation.
+  The rootless package is the release artifact; the rootful legacy-arm64e path is
+  retained for contributors and has not been built or physically tested.
+- Add automated eligibility coverage for every supported product identifier,
+  each device family’s OS ceiling, excluded devices, and unsupported releases.
+- Describe the iPhone XS Max on iOS 18.7 as the only tested environment and mark
+  all other device and OS combinations experimental until physical evidence is
+  recorded.
+- Keep UIKit trait lookup out of process initializers and evaluate force capability
+  from live interaction views, preventing an early SpringBoard launch assertion.
+- Make an explicitly supplied rollback package take precedence over the currently
+  installed archive during same-version development replacements.
+
 ## 0.1.0-alpha47 - 2026-12-02
 
 - Cache feature preferences, application exclusions, and bundle identity outside

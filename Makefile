@@ -5,9 +5,13 @@ export THEOS
 THEOS_IGNORE_PARALLEL_BUILDING_NOTICE = 1
 export THEOS_IGNORE_PARALLEL_BUILDING_NOTICE
 
+THEOS_PACKAGE_SCHEME ?= rootless
+ifeq ($(THEOS_PACKAGE_SCHEME),rootless)
 TARGET = iphone:clang:latest:15.0
+else
+TARGET = iphone:clang:latest:13.0
+endif
 ARCHS = arm64 arm64e
-THEOS_PACKAGE_SCHEME = rootless
 
 include $(THEOS)/makefiles/common.mk
 
