@@ -18,8 +18,9 @@ iOS 18.7 build `22H20` has physical evidence.
 - [x] Keep Haptic Touch fallback and diagnostic logging off by default.
 - [x] Distribute the `.deb` through the tagged GitHub release; no package
   repository is configured.
-- [x] Retain the physically accepted 0.1.0 package as the device's
-  last-known-good rollback artifact.
+- [x] Keep the physically accepted 0.1.0 package as the device's
+  last-known-good rollback artifact until the owner accepts 0.1.2, then make
+  0.1.2 the rollback package with `mark-known-good.sh`.
 - [x] Audit the release archive; it contains only the tweak, its filter, the
   Settings bundle, and the PreferenceLoader entry.
 

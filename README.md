@@ -4,7 +4,7 @@ This jailbreak tweak reconnects real `UITouch.force` input to Apple’s retained
 
 The only physically tested target remains the iPhone XS Max (`iPhone11,6`, arm64e) on iOS 18.7 build `22H20`, using Dopamine rootless and ElleKit. Other listed combinations are experimental, not verified. Version 0.1.2 enables supported features by default, disables Haptic Touch fallback, and keeps Apple’s native presentation instead of the removed custom Home Screen animation.
 
-The in-development settings use outcome-based controls: global enable, Light/Medium/Firm sensitivity, optional touch-and-hold fallback, a live pressure test, feature kill switches, and per-application exclusions. Installed apps are read directly from LaunchServices and filtered locally; AppList and AltList are not runtime dependencies.
+Settings uses outcome-based controls: global enable, Light/Medium/Firm sensitivity, optional touch-and-hold fallback, a live pressure test, feature kill switches, and per-application exclusions. Installed apps are read directly from LaunchServices and filtered locally; AppList and AltList are not runtime dependencies.
 
 ## Current findings
 
@@ -18,19 +18,20 @@ See [research](RESEARCH.md), [architecture](ARCHITECTURE.md), [compatibility](CO
 
 ## Build
 
-Requires Xcode, XcodeGen, Theos, and `ldid` on macOS. Current Xcode builds the supported rootless iOS 15–18 release artifact. The optional rootful contribution path requires Xcode 11.7 because iOS 13 uses Apple’s legacy arm64e ABI on the XS family.
+Requires Xcode, XcodeGen, Theos, and `ldid` on macOS; `test-release.sh` also needs `shellcheck` and `xz`. Current Xcode builds the supported rootless iOS 15–18 release artifact. The optional rootful contribution path requires Xcode 11.7 because iOS 13 uses Apple’s legacy arm64e ABI on the XS family.
 
 ```sh
 ./scripts/test-core.sh
 ./scripts/build-diagnostic.sh
 ./scripts/build-packages.sh --rootless-only
-./scripts/test-release.sh --scheme rootless packages/rootless/package.deb
+./scripts/test-release.sh --scheme rootless \
+  packages/rootless/org.restore3dtouch.native_0.1.2_iphoneos-arm64.deb
 # With Xcode 11.7 installed:
 LEGACY_DEVELOPER_DIR=/Applications/Xcode-11.7.app/Contents/Developer \
   ./scripts/build-packages.sh
 ```
 
-The release build writes the rootless artifact under `packages/rootless/`. Contributors can produce an experimental rootful artifact under `packages/rootful/` after supplying Xcode 11.7. See [deployment and recovery](DEPLOYMENT.md). Do not put device credentials in the repository.
+The release build writes the rootless artifact under `packages/rootless/`, named for its version. Contributors can produce an experimental rootful artifact under `packages/rootful/` after supplying Xcode 11.7. See [deployment and recovery](DEPLOYMENT.md). Do not put device credentials in the repository.
 
 ## Install
 
