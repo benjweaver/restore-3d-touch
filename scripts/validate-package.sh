@@ -137,6 +137,10 @@ if [ "$rollback_package" = false ]; then
         echo "Missing maximum firmware dependency: firmware (<< 19.0)" >&2
         exit 1
     }
+    dependency_present 'com.opa334.altlist' || {
+        echo "Missing AltList dependency for the Excluded Apps picker" >&2
+        exit 1
+    }
 fi
 
 data_root="$temporary_directory/data"

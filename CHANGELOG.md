@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- Use AltList's app picker for Excluded Apps instead of a custom list, and
+  depend on `com.opa334.altlist`. Existing exclusions carry over because AltList
+  stores the same list of bundle identifiers under the same key.
+
 ## 0.1.2 - 2026-12-05
 
 ### Fixed

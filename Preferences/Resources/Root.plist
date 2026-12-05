@@ -19,7 +19,7 @@
         <dict><key>cell</key><string>PSGroupCell</string><key>footerText</key><string>When off, supported interactions require physical pressure instead of activating after a light hold.</string></dict>
         <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Test Pressure</string><key>detail</key><string>D3TPressureTestController</string></dict>
         <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Features</string><key>detail</key><string>D3TFeaturesListController</string></dict>
-        <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Excluded Apps</string><key>detail</key><string>D3TExclusionsListController</string></dict>
+        <dict><key>cell</key><string>PSLinkListCell</string><key>label</key><string>Excluded Apps</string><key>id</key><string>ExcludedApplications</string><key>detail</key><string>ATLApplicationListMultiSelectionController</string><key>key</key><string>ExcludedApplications</string><key>default</key><array/><key>get</key><string>excludedApplications:</string><key>set</key><string>setExcludedApplications:specifier:</string><key>sections</key><array><dict><key>sectionType</key><string>Visible</string></dict></array><key>useSearchBar</key><true/><key>includeIdentifiersInSearch</key><true/><key>hideSearchBarWhileScrolling</key><false/><key>alphabeticIndexingEnabled</key><true/></dict>
         <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Advanced</string><key>detail</key><string>D3TAdvancedListController</string></dict>
     </array>
 </dict>
