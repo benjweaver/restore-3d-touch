@@ -29,8 +29,8 @@ bundle changed; the tweak and core code are identical.
   crash report.
 - [ ] Rarely, dismissing a Pop on the test page returns Settings to an unrelated
   page. Known issue; not a release blocker.
-- [ ] Mark 0.1.4 as the device rollback package with `mark-known-good.sh` once the
-  owner chooses to; 0.1.2 remains the rollback package.
+- [x] After the owner accepted it, make 0.1.4 the device rollback package with
+  `mark-known-good.sh`, verified on the device by the same SHA-256.
 - [ ] Measure activation latency, false activations, CPU/memory overhead, and idle
   impact against a tweak-disabled baseline. This remains post-release profiling.
 - [x] Describe rootful behavior as unbuilt and untested.
