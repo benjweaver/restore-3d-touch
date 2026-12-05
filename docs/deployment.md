@@ -19,16 +19,16 @@ LEGACY_DEVELOPER_DIR=/Applications/Xcode-11.7.app/Contents/Developer \
 The release build writes the rootless artifact under `packages/rootless/`. A contributor with Xcode 11.7 can run the full build to also write an experimental rootful artifact under `packages/rootful/`. Validate each artifact that was actually built:
 
 ```sh
-./scripts/test-release.sh --scheme rootless packages/rootless/org.restore3dtouch.native_0.1.2_iphoneos-arm64.deb
+./scripts/test-release.sh --scheme rootless packages/rootless/org.restore3dtouch.native_0.1.4_iphoneos-arm64.deb
 ./scripts/test-release.sh --scheme rootful \
-  packages/rootful/org.restore3dtouch.native_0.1.2_iphoneos-arm.deb
+  packages/rootful/org.restore3dtouch.native_0.1.4_iphoneos-arm.deb
 ```
 
 To install over SSH, first verify the host key and keep it in `build/device_known_hosts`. Set the device address and run:
 
 ```sh
 DEVICE_HOST=your-device-address ./scripts/deploy-package.sh \
-  packages/rootless/org.restore3dtouch.native_0.1.2_iphoneos-arm64.deb
+  packages/rootless/org.restore3dtouch.native_0.1.4_iphoneos-arm64.deb
 ```
 
 The device keeps one rollback package, `last-known-good.deb`. A deployment never
@@ -37,7 +37,7 @@ the first scripted deployment, supply a verified package explicitly:
 
 ```sh
 DEVICE_HOST=your-device-address ROLLBACK_PACKAGE=packages/rootless/known-good.deb \
-  ./scripts/deploy-package.sh packages/rootless/org.restore3dtouch.native_0.1.2_iphoneos-arm64.deb
+  ./scripts/deploy-package.sh packages/rootless/org.restore3dtouch.native_0.1.4_iphoneos-arm64.deb
 ```
 
 After checking the installed build on the device, make it the rollback target:

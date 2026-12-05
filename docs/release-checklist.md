@@ -1,46 +1,43 @@
 # Release checklist
 
-This checklist covers version 0.1.2. Only the iPhone XS Max (`iPhone11,6`) on
-iOS 18.7 build `22H20` has physical evidence.
+This checklist covers version 0.1.4. Only the iPhone XS Max (`iPhone11,6`) on
+iOS 18.7 build `22H20` has physical evidence. Since 0.1.2, only the Settings
+bundle changed; the tweak and core code are identical.
 
 ## Pre-deployment
 
 - [x] Run normal, AddressSanitizer, and UndefinedBehaviorSanitizer core tests.
 - [x] Run the deployment, rollback, mark-known-good, and verification scripts end
-  to end against a stand-in device, including a failed install, a corrupted
-  upload, and a replaced build that must not become last-known-good.
+  to end against a stand-in device.
 - [x] Build the diagnostic app with source warnings treated as errors.
-- [x] Build the 0.1.2 rootless package for arm64 and arm64e with iOS 15 minimum.
-- [x] Keep the unbuilt rootful arm64/legacy-arm64e workflow available to
-  contributors without making it a release requirement.
-- [x] Validate Debian metadata, package paths, plists, binary slices, native
-  sensitivity hooks, and removed Home animation symbols.
+- [x] Build the 0.1.4 rootless package for arm64 and arm64e with iOS 15 minimum.
+- [x] Validate Debian metadata, including the AltList dependency, package paths,
+  plists, binary slices, icon sizes, and native sensitivity hooks.
 - [x] Keep Haptic Touch fallback and diagnostic logging off by default.
 - [x] Distribute the `.deb` through the tagged GitHub release; no package
   repository is configured.
-- [x] Keep the physically accepted 0.1.0 package as the device's
-  last-known-good rollback artifact until the owner accepts 0.1.2, then make
-  0.1.2 the rollback package with `mark-known-good.sh`.
 - [x] Audit the release archive; it contains only the tweak, its filter, the
   Settings bundle, and the PreferenceLoader entry.
 
 ## Device acceptance
 
-- [x] Install a `0.1.2~test1` build of the same source, restart SpringBoard, and
-  confirm SpringBoard stays up with no new crash report.
-- [x] Have the project owner try the build on the device and report it working.
-- [x] Install the final 0.1.2 package and verify matching host/device SHA-256
-  `334ef726b04238c235bca0d95def72ddcf86da53d9deae8b1f71adfc488e7b9e`.
-- [ ] Re-run disable, rollback, and uninstall on the device. 0.1.2 changes when a
-  build becomes last-known-good; the scripts are covered by stand-in tests, and
-  the physical recovery pass from 0.1.1 still stands.
+- [x] Install AltList 1.0.11 and test builds of the same source; the owner used
+  the Excluded Apps picker, the new icon, and the Test 3D Touch page.
+- [x] Confirm Pop on the test image commits at UIKit's stage 3 (tweak log).
+- [x] Install the final 0.1.4 package and verify matching host/device SHA-256
+  `45f21d888b31fa8807be8676d2dcb477701cc331e6e2a189e1ac5d328847fe97`; no new
+  crash report.
+- [ ] Rarely, dismissing a Pop on the test page returns Settings to an unrelated
+  page. Known issue; not a release blocker.
+- [ ] Mark 0.1.4 as the device rollback package with `mark-known-good.sh` once the
+  owner chooses to; 0.1.2 remains the rollback package.
 - [ ] Measure activation latency, false activations, CPU/memory overhead, and idle
   impact against a tweak-disabled baseline. This remains post-release profiling.
 - [x] Describe rootful behavior as unbuilt and untested.
 
 ## Release gate
 
-- [x] Obtain the project owner's approval for the 0.1.2 tagged release.
+- [x] Obtain the project owner's approval for the 0.1.4 tagged release.
 
 Stop and disable injection after a SpringBoard crash loop, input loss, repeated
 false activation, or a package identity/hash mismatch. The tweak never modifies

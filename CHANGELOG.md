@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.4 - 2026-12-05
+
+Version 0.1.3 was never released; its changes ship here.
+
 ### Added
 
 - Turn the pressure test into a Test 3D Touch page modeled on iOS 12's 3D Touch

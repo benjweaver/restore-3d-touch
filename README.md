@@ -2,7 +2,7 @@
 
 This jailbreak tweak reconnects real `UITouch.force` input to Apple’s retained force interaction drivers. The release artifact is rootless for iOS 15–18. The source also contains a rootful iOS 13–18 build path for contributors with Xcode 11.7 and matching test hardware. Runtime eligibility requires an allowlisted pressure-capable model, a supported OS for that model, UIKit’s force capability, and the private classes and selectors needed by each feature. Unsupported devices and unavailable feature paths stay stock.
 
-The only physically tested target remains the iPhone XS Max (`iPhone11,6`, arm64e) on iOS 18.7 build `22H20`, using Dopamine rootless and ElleKit. Other listed combinations are experimental, not verified. Version 0.1.2 enables supported features by default, disables Haptic Touch fallback, and keeps Apple’s native presentation instead of the removed custom Home Screen animation.
+The only physically tested target remains the iPhone XS Max (`iPhone11,6`, arm64e) on iOS 18.7 build `22H20`, using Dopamine rootless and ElleKit. Other listed combinations are experimental, not verified. Version 0.1.4 enables supported features by default, disables Haptic Touch fallback, and keeps Apple’s native presentation instead of the removed custom Home Screen animation.
 
 Settings uses outcome-based controls: global enable, Light/Medium/Firm sensitivity, optional touch-and-hold fallback, a Test 3D Touch page with a Peek and Pop image and a live pressure meter, feature kill switches, and per-application exclusions. The Excluded Apps page uses [AltList](https://github.com/opa334/AltList), which the package depends on, so the app picker follows AltList as iOS changes.
 
@@ -24,7 +24,7 @@ Requires Xcode, XcodeGen, Theos, and `ldid` on macOS; `test-release.sh` also nee
 ./scripts/build-diagnostic.sh
 ./scripts/build-packages.sh --rootless-only
 ./scripts/test-release.sh --scheme rootless \
-  packages/rootless/org.restore3dtouch.native_0.1.2_iphoneos-arm64.deb
+  packages/rootless/org.restore3dtouch.native_0.1.4_iphoneos-arm64.deb
 # With Xcode 11.7 installed:
 LEGACY_DEVELOPER_DIR=/Applications/Xcode-11.7.app/Contents/Developer \
   ./scripts/build-packages.sh
@@ -34,7 +34,7 @@ The release build writes the rootless artifact under `packages/rootless/`, named
 
 ## Install
 
-Download the rootless `.deb` from the tagged GitHub release and install it with Sileo. Apple firmware, framework binaries, and extracted system files are not included.
+Download the rootless `.deb` from the tagged GitHub release and install it with Sileo. It depends on AltList (`com.opa334.altlist`), which Sileo installs from BigBoss if it is not already present. Apple firmware, framework binaries, and extracted system files are not included.
 
 ## Documentation
 

@@ -2,11 +2,11 @@
 
 ## Current release
 
-Version 0.1.2 applies settings changes without disturbing a touch in progress,
-keeps the device rollback package limited to builds someone has verified, and
-makes the pressure test scroll at large text sizes. It builds on 0.1.1's simpler
-Settings, Apple's native Light, Medium, and Firm sensitivity pipeline, and the
-pressure test. Rootful support remains an unbuilt contributor
+Version 0.1.4 adds a Test 3D Touch page, modeled on iOS 12's, where each
+sensitivity can be felt with Peek and Pop on a sample image. It moves Excluded
+Apps to AltList's app picker and redraws the Settings icon. It builds on 0.1.2's
+settings refresh and verified-only rollback packages, and on 0.1.1's native
+Light, Medium, and Firm sensitivity pipeline. Rootful support remains an unbuilt contributor
 path because it requires Xcode 11.7 and matching legacy hardware.
 
 1. Expand physical coverage to additional applications and genuine 3D Touch devices.
