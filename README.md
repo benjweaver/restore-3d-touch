@@ -4,7 +4,7 @@ This jailbreak tweak reconnects real `UITouch.force` input to Apple’s retained
 
 The only physically tested target remains the iPhone XS Max (`iPhone11,6`, arm64e) on iOS 18.7 build `22H20`, using Dopamine rootless and ElleKit. Other listed combinations are experimental, not verified. Version 0.1.2 enables supported features by default, disables Haptic Touch fallback, and keeps Apple’s native presentation instead of the removed custom Home Screen animation.
 
-Settings uses outcome-based controls: global enable, Light/Medium/Firm sensitivity, optional touch-and-hold fallback, a live pressure test, feature kill switches, and per-application exclusions. The Excluded Apps page uses [AltList](https://github.com/opa334/AltList), which the package depends on, so the app picker follows AltList as iOS changes.
+Settings uses outcome-based controls: global enable, Light/Medium/Firm sensitivity, optional touch-and-hold fallback, a Test 3D Touch page with a Peek and Pop image and a live pressure meter, feature kill switches, and per-application exclusions. The Excluded Apps page uses [AltList](https://github.com/opa334/AltList), which the package depends on, so the app picker follows AltList as iOS changes.
 
 ## Current findings
 

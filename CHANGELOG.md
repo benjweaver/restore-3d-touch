@@ -2,11 +2,21 @@
 
 ## Unreleased
 
+### Added
+
+- Turn the pressure test into a Test 3D Touch page modeled on iOS 12's 3D Touch
+  settings: a Light, Medium, and Firm control that applies at once, and an
+  original landscape image to Peek with a light press and Pop with a harder
+  one, alongside the live pressure meter. Pop shows the full image as an
+  overlay on the page rather than presenting a new screen.
+
 ### Changed
 
 - Use AltList's app picker for Excluded Apps instead of a custom list, and
   depend on `com.opa334.altlist`. Existing exclusions carry over because AltList
   stores the same list of bundle identifiers under the same key.
+- Redraw the Settings icon in the style of iOS 18's dark icons: blue "3D" on a
+  near-black tile. `Artwork/make-icon.swift` generates every size.
 
 ## 0.1.2 - 2026-12-05
 

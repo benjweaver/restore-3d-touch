@@ -11,7 +11,7 @@ _THEOS_TARGET_LDFLAGS := $(filter-out -multiply_defined suppress,$(_THEOS_TARGET
 BUNDLE_NAME = Restore3DTouchPrefs
 Restore3DTouchPrefs_FILES = RootListController.m \
     PressureTestController.m ../Core/InteractionPolicy.c
-Restore3DTouchPrefs_FRAMEWORKS = UIKit Foundation CoreGraphics
+Restore3DTouchPrefs_FRAMEWORKS = UIKit Foundation CoreGraphics QuartzCore
 Restore3DTouchPrefs_PRIVATE_FRAMEWORKS = Preferences
 Restore3DTouchPrefs_INSTALL_PATH = /Library/PreferenceBundles
 Restore3DTouchPrefs_CFLAGS = -fobjc-arc -fno-autolink -Wall -Wextra -Werror \

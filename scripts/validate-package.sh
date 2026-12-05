@@ -216,7 +216,7 @@ if [ "$rollback_package" = false ]; then
             exit 1
         fi
     done
-    for required_label in 'Sensitivity' 'Allow Touch and Hold' 'Test Pressure' 'Excluded Apps'; do
+    for required_label in 'Sensitivity' 'Allow Touch and Hold' 'Test 3D Touch' 'Excluded Apps'; do
         grep -qF "$required_label" "$root_preferences" || {
             echo "Missing main preference: $required_label" >&2
             exit 1

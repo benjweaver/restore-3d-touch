@@ -1,6 +1,6 @@
 Package: org.restore3dtouch.native
 Name: Native 3D Touch
-Version: 0.1.3
+Version: 0.1.4
 Architecture: iphoneos-arm
 Section: Tweaks
 Author: Ben Weaver
