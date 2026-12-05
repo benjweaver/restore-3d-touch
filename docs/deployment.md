@@ -104,4 +104,4 @@ does not upload them.
 
 ## Release boundary
 
-The source is GPL-3.0-or-later. Versioned rootless packages are attached to tagged GitHub releases; no package-repository hosting is configured. A successful build establishes package structure, not physical compatibility; see [TESTING.md](TESTING.md).
+The source is GPL-3.0-or-later. Versioned rootless packages are attached to tagged GitHub releases; no package-repository hosting is configured. A successful build establishes package structure, not physical compatibility; see [testing](testing.md).

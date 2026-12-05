@@ -14,7 +14,7 @@ The source and runtime eligibility matrix covers every iPhone with physical 3D T
 
 | Device and build | Jailbreak and injector | Package | Evidence status |
 | --- | --- | --- | --- |
-| iPhone XS Max `iPhone11,6`, arm64e, iOS 18.7 build `22H20` | Dopamine rootless, ElleKit 1.2 | `iphoneos-arm64` rootless | 0.1.2 installed with SHA-256 `334ef726b04238c235bca0d95def72ddcf86da53d9deae8b1f71adfc488e7b9e`; the owner reported it working after a SpringBoard restart. 0.1.1 was accepted for the tested interactions listed in TESTING.md |
+| iPhone XS Max `iPhone11,6`, arm64e, iOS 18.7 build `22H20` | Dopamine rootless, ElleKit 1.2 | `iphoneos-arm64` rootless | 0.1.2 installed with SHA-256 `334ef726b04238c235bca0d95def72ddcf86da53d9deae8b1f71adfc488e7b9e`; the owner reported it working after a SpringBoard restart. 0.1.1 was accepted for the tested interactions listed in [testing](testing.md) |
 | Other listed combinations | Jailbreak-specific | Rootful or rootless as appropriate | Not tested; missing classes/selectors fail open per feature |
 
 ## Feature evidence on the primary device
@@ -36,4 +36,4 @@ The source and runtime eligibility matrix covers every iPhone with physical 3D T
 - Rootful contributor target: `iphoneos-arm`, `/Library`, iOS 13–18, arm64 and legacy arm64e. Building the iOS 13-compatible XS slice requires Xcode 11.7. No rootful artifact or physical result is part of this release.
 - The iPhone SE (1st generation), XR, iPhone 11 and later, iPads, unknown models, iOS 12 and earlier, and iOS 19 and later fail the eligibility gate and retain stock behavior.
 
-The runtime driver state, class and selector analysis, and device results are documented in [iOS 18 research](RESEARCH_IOS18.md). Do not treat static analysis or a Simulator run as physical-device validation.
+The runtime driver state, class and selector analysis, and device results are documented in [iOS 18 research](research/ios18.md). Do not treat static analysis or a Simulator run as physical-device validation.

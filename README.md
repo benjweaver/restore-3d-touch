@@ -14,7 +14,6 @@ Settings uses outcome-based controls: global enable, Light/Medium/Firm sensitivi
 - Home Screen quick actions opened on a firm press in a physical test, and a long light hold did not in that test. Other icon types and gesture conflicts still need broader testing.
 - No touch duration or contact-area estimate is used as pressure. The optional Haptic Touch fallback is off by default.
 
-See [research](RESEARCH.md), [architecture](ARCHITECTURE.md), [compatibility](COMPATIBILITY.md), and [physical testing status](TESTING.md) for evidence and limits.
 
 ## Build
 
@@ -31,12 +30,21 @@ LEGACY_DEVELOPER_DIR=/Applications/Xcode-11.7.app/Contents/Developer \
   ./scripts/build-packages.sh
 ```
 
-The release build writes the rootless artifact under `packages/rootless/`, named for its version. Contributors can produce an experimental rootful artifact under `packages/rootful/` after supplying Xcode 11.7. See [deployment and recovery](DEPLOYMENT.md). Do not put device credentials in the repository.
+The release build writes the rootless artifact under `packages/rootless/`, named for its version. Contributors can produce an experimental rootful artifact under `packages/rootful/` after supplying Xcode 11.7. See [deployment and recovery](docs/deployment.md). Do not put device credentials in the repository.
 
 ## Install
 
 Download the rootless `.deb` from the tagged GitHub release and install it with Sileo. Apple firmware, framework binaries, and extracted system files are not included.
 
+## Documentation
+
+- [Compatibility](docs/compatibility.md): supported devices and iOS versions, and what has been tested.
+- [Testing](docs/testing.md): physical and automated test results.
+- [Architecture](docs/architecture.md): how the tweak, Settings bundle, and scripts fit together.
+- [Deployment and recovery](docs/deployment.md): building, installing over SSH, rollback, and profiling.
+- [Release checklist](docs/release-checklist.md) and [roadmap](docs/roadmap.md).
+- [Research](docs/research/README.md): firmware, UIKit, keyboard, and system UI findings behind each hook.
+
 ## License and attribution
 
-Native 3D Touch is licensed under [GPL-3.0-or-later](LICENSE). No third-party tweak source is incorporated. Historical projects and their reuse restrictions are recorded in [RESEARCH_HISTORICAL.md](RESEARCH_HISTORICAL.md).
+Native 3D Touch is licensed under [GPL-3.0-or-later](LICENSE). No third-party tweak source is incorporated. Earlier 3D Touch tweaks and their reuse restrictions are recorded in [prior tweaks](docs/research/prior-tweaks.md).

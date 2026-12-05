@@ -15,7 +15,7 @@
 | 0.1.2 rootless package | Passed on physical hardware | A `0.1.2~test1` build with the same source installed over 0.1.1, SpringBoard restarted and stayed up with no new crash report, and the owner reported it working. The final package then installed with matching host/device SHA-256 `334ef726b04238c235bca0d95def72ddcf86da53d9deae8b1f71adfc488e7b9e`. After the owner accepted it, `mark-known-good.sh` made 0.1.2 the device rollback package, verified on the device by the same SHA-256. Disable, rollback, and uninstall were not re-run on the device for this version; the deployment tests exercise them against a stand-in device. |
 | 0.1.2 rootful package | Not built or tested; deferred to contributors | Same status as 0.1.1. |
 | UIKit pressure values and native force driver | Passed on physical hardware | Diagnostic graph changed with pressure; runtime listed `_UIForceClickInteractionDriver`; values were UIKit force, not raw HID |
-| Home Screen Safari quick actions | Passed on physical hardware | Firm press opened the native menu and the recorded long light hold did not; see [capture](docs/evidence/home-force-menu.png) |
+| Home Screen Safari quick actions | Passed on physical hardware | Firm press opened the native menu and the recorded long light hold did not; see [capture](evidence/home-force-menu.png) |
 | Classic preview probe | Passed on physical hardware | Peek presentation, pressure-driven expansion, and Pop commit observed in the diagnostic’s native preview path |
 | Safari Peek/Pop and haptic | Passed on physical hardware | The owner confirmed pressure Peek, harder-pressure Pop, and the native Pop haptic with the accepted release candidate. |
 | Native Light, Medium, and Firm sensitivity | Passed on physical hardware | The owner confirmed all three presets work after the tweak was changed to feed Apple's retained force classifier and preview recognizer. The expected Light < Medium < Firm pressure ordering works on the iPhone XS Max; identical feel to an iOS 12 device has not been tested side by side. |
@@ -53,7 +53,7 @@ Repeat these checks on each added device/OS family. Record only locally and avoi
 7. Disable the tweak and confirm stock behavior returns; uninstall and verify no persistent system changes remain.
 8. Measure activation delay, false activations, process CPU/memory, idle impact, and animation smoothness against a tweak-disabled baseline.
 
-Do not mark these checks passed from class metadata, static analysis, or simulator behavior. Record each result as physical, static, automated, untested, or blocked by deployment. The current measurements and limits are summarized in [COMPATIBILITY.md](COMPATIBILITY.md).
+Do not mark these checks passed from class metadata, static analysis, or simulator behavior. Record each result as physical, static, automated, untested, or blocked by deployment. The current measurements and limits are summarized in [compatibility](compatibility.md).
 
 The first alpha48 package attempted on December 3 asserted during SpringBoard startup
 because its constructor queried UIKit's current trait collection before a main screen
