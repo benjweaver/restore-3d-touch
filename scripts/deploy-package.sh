@@ -102,16 +102,17 @@ test "$(/var/jb/usr/bin/dpkg-deb --field "$stage" Architecture)" = iphoneos-arm6
 test "$(/var/jb/usr/bin/dpkg-deb --field "$stage" Version)" = "$expected_version"
 
 mkdir -p "$archive"
+# Only a package someone has verified becomes last-known-good: one named by
+# ROLLBACK_PACKAGE here, or the installed build after mark-known-good.sh. A
+# deployment never promotes the build it replaces, which may itself be broken.
 if test "$rollback_stage" != none; then
     test "$(hash_file "$rollback_stage")" = "$expected_rollback_hash"
     test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Package)" = org.restore3dtouch.native
     test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Architecture)" = iphoneos-arm64
     test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Version)" = "$expected_rollback_version"
     cp -f "$rollback_stage" "$previous"
-elif test -f "$current"; then
-    cp -f "$current" "$previous"
 elif ! test -f "$previous"; then
-    echo "No last-known-good package is available; set ROLLBACK_PACKAGE" >&2
+    echo "No last-known-good package is available; set ROLLBACK_PACKAGE, or run mark-known-good.sh after verifying the installed build" >&2
     exit 1
 fi
 cp -f "$stage" "$archive/$expected_version.deb"

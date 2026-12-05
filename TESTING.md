@@ -4,7 +4,7 @@
 
 | Check | Status | Evidence |
 | --- | --- | --- |
-| Shared pressure state and device/OS eligibility | Verified through automated tests | Boundary, invalid-value, sanitizer, every allowlisted model, OS ceiling, and excluded-model cases in `./scripts/test-core.sh` |
+| Interaction policy and device/OS eligibility | Verified through automated tests | Sensitivity, Pop policy, system activation styles, sanitizer, every allowlisted model, OS ceiling, and excluded-model cases in `./scripts/test-core.sh` |
 | Diagnostic Objective-C syntax and iPhone app build | Verified through automated build checks | Xcode Clang with `-Werror`; generic iPhoneOS destination |
 | XS Max identity and jailbreak layout | Passed on physical hardware | `iPhone11,6`, arm64e, build `22H20`; Dopamine rootless, ElleKit 1.2, Sileo 2.5.1 |
 | Rootless package installation through alpha47 | Passed on physical hardware | Hash-matched install, Settings icon, alpha45 rollback artifact, and SpringBoard liveness verified over SSH |

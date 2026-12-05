@@ -1,8 +1,9 @@
 #import <CoreFoundation/CoreFoundation.h>
-#import <Preferences/PSListController.h>
+#import <Preferences/PSViewController.h>
 #import <UIKit/UIKit.h>
 
 #include "../Core/InteractionPolicy.h"
+#include "../Core/Preferences.h"
 
 @interface D3TPressurePad : UIView
 @property (nonatomic, copy) void (^sampleHandler)(UITouch *touch, BOOL ended);
@@ -52,7 +53,23 @@
 
 @end
 
-@interface D3TPressureTestController : PSListController
+// Scrolls the page for large text, but never takes a touch that began on the pad.
+@interface D3TPressureScrollView : UIScrollView
+@end
+
+@implementation D3TPressureScrollView
+
+- (BOOL)touchesShouldCancelInContentView:(UIView *)view {
+    for (UIView *ancestor = view; ancestor && ancestor != self; ancestor = ancestor.superview) {
+        if ([ancestor isKindOfClass:D3TPressurePad.class]) return NO;
+    }
+    return [super touchesShouldCancelInContentView:view];
+}
+
+@end
+
+// A plain Settings page: it shows a custom pressure pad rather than a list.
+@interface D3TPressureTestController : PSViewController
 @end
 
 @implementation D3TPressureTestController {
@@ -62,17 +79,13 @@
     D3TSensitivity _sensitivity;
 }
 
-- (void)loadView {
-    [(UIViewController *)self setView:
-        [[UIView alloc] initWithFrame:UIScreen.mainScreen.bounds]];
-}
-
 - (void)viewDidLoad {
+    [super viewDidLoad];
     self.title = @"Test Pressure";
     self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
 
-    CFPropertyListRef stored = CFPreferencesCopyAppValue(CFSTR("Sensitivity"),
-        CFSTR("org.restore3dtouch.preferences"));
+    CFPropertyListRef stored = CFPreferencesCopyAppValue(D3TKeySensitivity,
+                                                         D3TPreferencesDomain);
     NSInteger value = D3TSensitivityMedium;
     if (stored && CFGetTypeID(stored) == CFNumberGetTypeID())
         value = [(__bridge NSNumber *)stored integerValue];
@@ -132,11 +145,26 @@
     stack.translatesAutoresizingMaskIntoConstraints = NO;
     stack.axis = UILayoutConstraintAxisVertical;
     stack.spacing = 20.0;
-    [self.view addSubview:stack];
+
+    // Scroll so large Dynamic Type sizes never push the pad or readout off screen.
+    // Touches that begin on the pad stay with it instead of scrolling the page.
+    D3TPressureScrollView *scrollView = [[D3TPressureScrollView alloc] init];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.delaysContentTouches = NO;
+    [scrollView addSubview:stack];
+    [self.view addSubview:scrollView];
+    UILayoutGuide *content = scrollView.contentLayoutGuide;
+    UILayoutGuide *frame = scrollView.frameLayoutGuide;
     [NSLayoutConstraint activateConstraints:@[
-        [stack.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor constant:20.0],
-        [stack.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-20.0],
-        [stack.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:24.0],
+        [scrollView.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor],
+        [scrollView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [scrollView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
+        [stack.leadingAnchor constraintEqualToAnchor:content.leadingAnchor constant:20.0],
+        [stack.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-20.0],
+        [stack.topAnchor constraintEqualToAnchor:content.topAnchor constant:24.0],
+        [stack.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-24.0],
+        [stack.widthAnchor constraintEqualToAnchor:frame.widthAnchor constant:-40.0],
     ]];
 }
 

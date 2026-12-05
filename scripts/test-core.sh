@@ -4,47 +4,38 @@ set -eu
 project_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$project_root"
 mkdir -p build
-clang -std=c11 -O2 -Wall -Wextra -Werror \
-    Core/PressureRecognizer.c Tests/PressureRecognizerTests.c \
-    -lm -o build/pressure-recognizer-tests
-build/pressure-recognizer-tests
 
-clang -std=c11 -O2 -Wall -Wextra -Werror \
-    Core/InteractionPolicy.c Tests/InteractionPolicyTests.c \
-    -lm -o build/interaction-policy-tests
-build/interaction-policy-tests
+# compile output [clang options and sources...]
+compile() {
+    output=$1
+    shift
+    clang -std=c11 -Wall -Wextra -Werror "$@" -lm -o "$output"
+}
 
-clang -std=c11 -O2 -Wall -Wextra -Werror \
-    Core/DeviceEligibility.c Tests/DeviceEligibilityTests.c \
-    -o build/device-eligibility-tests
-build/device-eligibility-tests
+compile_sanitized() {
+    output=$1
+    shift
+    compile "$output" -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer "$@"
+}
 
-if clang -std=c11 -O1 -g -Wall -Wextra -Werror \
-    -fsanitize=address,undefined -fno-omit-frame-pointer \
-    Core/PressureRecognizer.c Tests/PressureRecognizerTests.c \
-    -lm -o build/pressure-recognizer-tests-sanitized 2>/dev/null; then
-    ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 \
-        build/pressure-recognizer-tests-sanitized
+# Decide once whether this toolchain can build sanitized programs, so a compile
+# error in the code under test always fails instead of being skipped.
+printf 'int main(void) { return 0; }\n' > build/sanitizer-probe.c
+if compile_sanitized build/sanitizer-probe build/sanitizer-probe.c 2>/dev/null; then
+    sanitizers_available=true
 else
-    echo "AddressSanitizer/UndefinedBehaviorSanitizer unavailable; sanitized run skipped" >&2
+    sanitizers_available=false
+    echo "AddressSanitizer/UndefinedBehaviorSanitizer unavailable; sanitized runs skipped" >&2
 fi
+rm -f build/sanitizer-probe build/sanitizer-probe.c
 
-if clang -std=c11 -O1 -g -Wall -Wextra -Werror \
-    -fsanitize=address,undefined -fno-omit-frame-pointer \
-    Core/InteractionPolicy.c Tests/InteractionPolicyTests.c \
-    -lm -o build/interaction-policy-tests-sanitized 2>/dev/null; then
-    ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 \
-        build/interaction-policy-tests-sanitized
-else
-    echo "Interaction policy sanitizers unavailable; sanitized run skipped" >&2
-fi
-
-if clang -std=c11 -O1 -g -Wall -Wextra -Werror \
-    -fsanitize=address,undefined -fno-omit-frame-pointer \
-    Core/DeviceEligibility.c Tests/DeviceEligibilityTests.c \
-    -o build/device-eligibility-tests-sanitized 2>/dev/null; then
-    ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 \
-        build/device-eligibility-tests-sanitized
-else
-    echo "Device eligibility sanitizers unavailable; sanitized run skipped" >&2
-fi
+for component in InteractionPolicy DeviceEligibility; do
+    compile "build/$component-tests" -O2 "Core/$component.c" "Tests/${component}Tests.c"
+    "build/$component-tests"
+    if [ "$sanitizers_available" = true ]; then
+        compile_sanitized "build/$component-tests-sanitized" \
+            "Core/$component.c" "Tests/${component}Tests.c"
+        ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 \
+            "build/$component-tests-sanitized"
+    fi
+done

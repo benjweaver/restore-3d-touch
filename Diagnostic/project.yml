@@ -13,6 +13,9 @@ targets:
       properties:
         CFBundleDisplayName: Pressure Diagnostic
         UILaunchScreen: {}
+        # Unattended test runs keep the status bar hidden to limit screen retention.
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIRequiredDeviceCapabilities:

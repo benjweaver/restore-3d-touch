@@ -45,7 +45,7 @@ if [ ! -f "$package" ]; then
     exit 1
 fi
 
-for tool in ar tar xz plutil lipo strings rg awk sips xcrun; do
+for tool in ar tar xz plutil lipo strings grep awk sips xcrun; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "Required tool not found: $tool" >&2
         exit 1
@@ -57,42 +57,42 @@ trap 'rm -rf "$temporary_directory"' EXIT HUP INT TERM
 mkdir "$temporary_directory/control" "$temporary_directory/data"
 
 members=$(ar t "$package")
-printf '%s\n' "$members" | rg -qx 'debian-binary' || {
+printf '%s\n' "$members" | grep -qx 'debian-binary' || {
     echo "Missing debian-binary member" >&2
     exit 1
 }
-printf '%s\n' "$members" | rg -qx 'control\.tar\.gz' || {
-    echo "Missing control.tar.gz member" >&2
-    exit 1
+
+# Extract one ar member, decompressing by its suffix, into a directory.
+extract_member() {
+    case "$1" in
+        *.tar.gz) ar p "$package" "$1" | tar -xz -C "$2" ;;
+        *.tar.xz) ar p "$package" "$1" | xz -dc | tar -xf - -C "$2" ;;
+        *.tar.lzma) ar p "$package" "$1" | xz --format=lzma -dc | tar -xf - -C "$2" ;;
+        *.tar.bz2) ar p "$package" "$1" | tar -xj -C "$2" ;;
+        *.tar.zst)
+            if ! command -v zstd >/dev/null 2>&1; then
+                echo "zstd is required to inspect this package" >&2
+                exit 1
+            fi
+            ar p "$package" "$1" | zstd -dc | tar -xf - -C "$2"
+            ;;
+        *.tar) ar p "$package" "$1" | tar -xf - -C "$2" ;;
+    esac
 }
 
-ar p "$package" control.tar.gz | tar -xz -C "$temporary_directory/control"
-data_member=$(printf '%s\n' "$members" | rg '^data\.tar\.(gz|xz|lzma|bz2|zst)$' | head -n 1 || true)
+archive_pattern='\.tar(\.(gz|xz|lzma|bz2|zst))?$'
+control_member=$(printf '%s\n' "$members" | grep -E "^control$archive_pattern" | head -n 1 || true)
+if [ -z "$control_member" ]; then
+    echo "No supported control.tar archive member found" >&2
+    exit 1
+fi
+data_member=$(printf '%s\n' "$members" | grep -E "^data$archive_pattern" | head -n 1 || true)
 if [ -z "$data_member" ]; then
     echo "No supported data.tar archive member found" >&2
     exit 1
 fi
-case "$data_member" in
-    data.tar.gz)
-        ar p "$package" "$data_member" | tar -xz -C "$temporary_directory/data"
-        ;;
-    data.tar.xz)
-        ar p "$package" "$data_member" | xz -dc | tar -xf - -C "$temporary_directory/data"
-        ;;
-    data.tar.lzma)
-        ar p "$package" "$data_member" | xz --format=lzma -dc | tar -xf - -C "$temporary_directory/data"
-        ;;
-    data.tar.bz2)
-        ar p "$package" "$data_member" | tar -xj -C "$temporary_directory/data"
-        ;;
-    data.tar.zst)
-        if ! command -v zstd >/dev/null 2>&1; then
-            echo "zstd is required to inspect this package" >&2
-            exit 1
-        fi
-        ar p "$package" "$data_member" | zstd -dc | tar -xf - -C "$temporary_directory/data"
-        ;;
-esac
+extract_member "$control_member" "$temporary_directory/control"
+extract_member "$data_member" "$temporary_directory/data"
 
 control_file="$temporary_directory/control/control"
 if [ ! -f "$control_file" ]; then
@@ -207,13 +207,13 @@ if [ "$rollback_package" = false ]; then
     done
     root_preferences="$preference_bundle/Root.plist"
     for removed_label in 'Diagnostic App' 'Limit UIKit to Safari' 'UIKit Context Menus'; do
-        if rg -q "$removed_label" "$root_preferences"; then
+        if grep -qF "$removed_label" "$root_preferences"; then
             echo "Development-only setting remains on the main page: $removed_label" >&2
             exit 1
         fi
     done
     for required_label in 'Sensitivity' 'Allow Touch and Hold' 'Test Pressure' 'Excluded Apps'; do
-        rg -q "$required_label" "$root_preferences" || {
+        grep -qF "$required_label" "$root_preferences" || {
             echo "Missing main preference: $required_label" >&2
             exit 1
         }
@@ -242,7 +242,7 @@ case " $preference_architectures " in *" arm64e "*) ;;
     *) echo "Preference bundle lacks arm64e: $preference_architectures" >&2; exit 1 ;;
 esac
 
-if strings "$tweak" | rg -q 'D3THomeAnimation|D3THomePortal|D3TIconPortal'; then
+if strings "$tweak" | grep -qE 'D3THomeAnimation|D3THomePortal|D3TIconPortal'; then
     echo "Removed Home Screen animation implementation symbols remain in the package" >&2
     exit 1
 fi
@@ -253,7 +253,7 @@ if [ "$rollback_package" = false ]; then
         '_UIPreviewInteractionStateRecognizer' \
         '_accessibilityForceSensitivityChanged:' \
         '_currentTouchForceMultiplier'; do
-        strings "$tweak" | rg -F -q "$native_sensitivity_symbol" || {
+        strings "$tweak" | grep -qF "$native_sensitivity_symbol" || {
             echo "Missing native sensitivity integration: $native_sensitivity_symbol" >&2
             exit 1
         }

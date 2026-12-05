@@ -1,3 +1,6 @@
+# The stubs live in the repository, not in Theos, which may be installed elsewhere.
+PREFERENCES_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+
 include $(THEOS)/makefiles/common.mk
 
 # Older 3D Touch devices use arm64; the XS family uses arm64e.
@@ -14,8 +17,9 @@ Restore3DTouchPrefs_INSTALL_PATH = /Library/PreferenceBundles
 Restore3DTouchPrefs_CFLAGS = -fobjc-arc -fno-autolink -Wall -Wextra -Werror \
     -fmodules-cache-path=$(abspath $(THEOS_PROJECT_DIR)/build/ModuleCache)
 Restore3DTouchPrefs_USE_MODULES = 0
-# This minimal stub describes the one private class we link against. Its name and
-# install path were verified in the 22H20 Preferences binary; no Apple code is bundled.
-Restore3DTouchPrefs_LDFLAGS = -F$(abspath $(THEOS)/../stubs)
+# This minimal stub describes the two private classes we link against
+# (PSListController and PSViewController). Their names and the install path were
+# verified in the 22H20 Preferences binary; no Apple code is bundled.
+Restore3DTouchPrefs_LDFLAGS = -F$(PREFERENCES_DIR)/../stubs
 
 include $(THEOS_MAKE_PATH)/bundle.mk

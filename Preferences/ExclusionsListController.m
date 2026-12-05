@@ -4,11 +4,9 @@
 #import <UIKit/UIKit.h>
 #import <objc/message.h>
 
-static CFStringRef const D3TPreferencesDomain = CFSTR("org.restore3dtouch.preferences");
-static CFStringRef const D3TExcludedApplicationsKey = CFSTR("ExcludedApplications");
+#include "../Core/Preferences.h"
+
 static NSString *const D3TApplicationIdentifierKey = @"D3TApplicationIdentifier";
-static CFStringRef const D3TPreferencesChangedNotification =
-    CFSTR("org.restore3dtouch.preferences/changed");
 
 static BOOL D3TApplicationTagsContainHidden(id tags) {
     if (![tags conformsToProtocol:@protocol(NSFastEnumeration)]) return NO;
@@ -27,7 +25,7 @@ static BOOL D3TApplicationBoolean(id application, NSString *selectorName) {
         ((BOOL (*)(id, SEL))objc_msgSend)(application, selector);
 }
 
-// The bundle's minimal Preferences link stub exports PSListController only.
+// The bundle's minimal Preferences link stub exports only the two controller classes.
 // Resolve PSSpecifier from Settings at runtime without linking another private class.
 static PSSpecifier *D3TGroupSpecifier(NSString *name) {
     Class specifierClass = NSClassFromString(@"PSSpecifier");
@@ -69,7 +67,7 @@ static PSSpecifier *D3TSwitchSpecifier(NSString *name, id target) {
 - (void)loadExclusionsIfNeeded {
     if (_excludedIdentifiers) return;
     _excludedIdentifiers = [NSMutableSet set];
-    CFPropertyListRef stored = CFPreferencesCopyAppValue(D3TExcludedApplicationsKey,
+    CFPropertyListRef stored = CFPreferencesCopyAppValue(D3TKeyExcludedApplications,
                                                          D3TPreferencesDomain);
     if (!stored) return;
     if (CFGetTypeID(stored) == CFArrayGetTypeID()) {
@@ -169,7 +167,7 @@ static PSSpecifier *D3TSwitchSpecifier(NSString *name, id target) {
         _specifiers = items;
         return _specifiers;
     }
-    [group setProperty:@"Turn on an app to leave its menus and previews unchanged. Changes take effect when the app returns to the foreground."
+    [group setProperty:@"Turn on an app to leave its menus and previews unchanged."
                 forKey:@"footerText"];
     [items addObject:group];
 
@@ -209,7 +207,7 @@ static PSSpecifier *D3TSwitchSpecifier(NSString *name, id target) {
     else [_excludedIdentifiers removeObject:identifier];
 
     NSArray<NSString *> *saved = [[_excludedIdentifiers allObjects] sortedArrayUsingSelector:@selector(compare:)];
-    CFPreferencesSetAppValue(D3TExcludedApplicationsKey, (__bridge CFArrayRef)saved,
+    CFPreferencesSetAppValue(D3TKeyExcludedApplications, (__bridge CFArrayRef)saved,
                              D3TPreferencesDomain);
     if (CFPreferencesAppSynchronize(D3TPreferencesDomain)) {
         CFNotificationCenterPostNotification(

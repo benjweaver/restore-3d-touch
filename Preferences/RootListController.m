@@ -2,6 +2,8 @@
 #import <Preferences/PSListController.h>
 #import <Preferences/PSSpecifier.h>
 
+#include "../Core/Preferences.h"
+
 @interface D3TRootListController : PSListController
 @end
 
@@ -40,20 +42,20 @@
 
 - (void)resetDefaults:(PSSpecifier *)specifier {
     (void)specifier;
-    CFStringRef domain = CFSTR("org.restore3dtouch.preferences");
-    for (NSString *key in @[@"Enabled", @"Sensitivity", @"MenusEnabled",
-                           @"HapticTouchFallback", @"HomeScreenEnabled",
-                           @"ExcludedApplications", @"DiagnosticLogging",
-                           @"NativeHapticsEnabled", @"KeyboardTrackpadEnabled",
-                           @"ControlCenterEnabled", @"NotificationsEnabled",
-                           @"LockScreenEnabled", @"DiagnosticEnabled",
-                           @"UIKitMenusEnabled", @"SafariOnly", @"PeekPopEnabled"]) {
-        CFPreferencesSetAppValue((__bridge CFStringRef)key, NULL, domain);
-    }
-    CFPreferencesAppSynchronize(domain);
+    const CFStringRef keys[] = {
+        D3TKeyEnabled, D3TKeySensitivity, D3TKeyMenusEnabled, D3TKeyHapticTouchFallback,
+        D3TKeyHomeScreenEnabled, D3TKeyExcludedApplications, D3TKeyDiagnosticLogging,
+        D3TKeyNativeHapticsEnabled, D3TKeyKeyboardTrackpadEnabled,
+        D3TKeyControlCenterEnabled, D3TKeyNotificationsEnabled, D3TKeyLockScreenEnabled,
+        D3TKeyDiagnosticEnabled, D3TLegacyKeyUIKitMenusEnabled, D3TLegacyKeyPeekPopEnabled,
+        D3TLegacyKeySafariOnly,
+    };
+    for (size_t index = 0; index < sizeof(keys) / sizeof(keys[0]); index++)
+        CFPreferencesSetAppValue(keys[index], NULL, D3TPreferencesDomain);
+    CFPreferencesAppSynchronize(D3TPreferencesDomain);
     CFNotificationCenterPostNotification(
         CFNotificationCenterGetDarwinNotifyCenter(),
-        CFSTR("org.restore3dtouch.preferences/changed"), NULL, NULL, true);
+        D3TPreferencesChangedNotification, NULL, NULL, true);
     [self reloadSpecifiers];
 }
 

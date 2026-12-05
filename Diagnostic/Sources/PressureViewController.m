@@ -299,7 +299,10 @@ static void D3TTraceForceDriverHandle(id driver, SEL selector, id recognizer) {
     NSInteger band = D3TModernForceBand(force);
     if (band == D3TModernLastForceBand) return;
     D3TModernLastForceBand = band;
-    NSLog(@"D3T_MODERN_FORCE force=%.3f band=%ld recognizerState=%ld menuVisible=%d",
+    // driverForce is the driver's touchForce. With the tweak loaded in this app,
+    // that value already has the chosen sensitivity applied; the readout above
+    // shows the unscaled UITouch.force.
+    NSLog(@"D3T_MODERN_FORCE driverForce=%.3f band=%ld recognizerState=%ld menuVisible=%d",
           force, (long)band, (long)[(UIGestureRecognizer *)recognizer state],
           D3TModernMenuVisible);
 }
@@ -401,6 +404,7 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
     NSMutableDictionary<NSString *, id> *_lastRecord;
     NSMutableArray<NSDictionary<NSString *, id> *> *_records;
     dispatch_queue_t _recordQueue;
+    BOOL _ranLaunchKeyboardProbe;
 }
 
 - (UILabel *)labelWithFont:(UIFont *)font {
@@ -687,7 +691,10 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
     [super viewDidAppear:animated];
     [self refreshDriverStatus];
     [self observeModernForceDriver];
-    // Local keyboard integration probe: open the native keyboard after launch.
+    // Local keyboard integration probe: open the native keyboard once after
+    // launch, not again each time a preview is dismissed. The button reruns it.
+    if (_ranLaunchKeyboardProbe) return;
+    _ranLaunchKeyboardProbe = YES;
     dispatch_async(dispatch_get_main_queue(), ^{
         [self inspectKeyboardGestures:nil];
     });

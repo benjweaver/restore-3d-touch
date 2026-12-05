@@ -6,6 +6,6 @@ current-version: 5264.3.4
 compatibility-version: 0
 exports:
   - targets: [ arm64e-ios ]
-    objc-classes: [ PSListController ]
+    objc-classes: [ PSListController, PSViewController ]
     objc-ivars: [ PSListController._specifiers ]
 ...

@@ -29,12 +29,23 @@ To install over SSH, first verify the host key and keep it in `build/device_know
 DEVICE_HOST=your-device-address ./scripts/deploy-package.sh packages/rootless/package.deb
 ```
 
-On the first deployment from an older manually installed build, supply that known-good package explicitly:
+The device keeps one rollback package, `last-known-good.deb`. A deployment never
+promotes the build it replaces, because that build may not have been verified. On
+the first scripted deployment, supply a verified package explicitly:
 
 ```sh
 DEVICE_HOST=your-device-address ROLLBACK_PACKAGE=packages/rootless/known-good.deb \
   ./scripts/deploy-package.sh packages/rootless/package.deb
 ```
+
+After checking the installed build on the device, make it the rollback target:
+
+```sh
+DEVICE_HOST=your-device-address ./scripts/mark-known-good.sh
+```
+
+The script refuses if the installed version differs from the last package
+`deploy-package.sh` installed.
 
 The SSH workflow intentionally targets the verified rootless research device. Rootful packages use `/Library` paths and should be installed through their target jailbreak’s package manager until a matching recovery workflow is physically tested. Both variants share one package identifier; compatible package managers select the matching architecture.
 
@@ -61,7 +72,7 @@ release package does not contain the diagnostic app.
 
 ## Recovery and uninstall
 
-The rollback script can disable injection, restore the last-known-good package, or uninstall:
+The rollback script can disable injection, restore the last package marked known-good, or uninstall:
 
 ```sh
 DEVICE_HOST=your-device-address ./scripts/rollback.sh disable

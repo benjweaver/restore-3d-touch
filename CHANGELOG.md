@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+### Fixed
+
+- Apply settings through one refresh path, whether Settings posts its change
+  notification or an app returns to the foreground. Rebuild context-menu drivers
+  only when a setting that selects them changes, and keep an in-progress touch's
+  Pop state instead of resetting it.
+- Use one rule for where the chosen sensitivity applies, so the force-click
+  driver, native classifiers, and preview recognizer always agree.
+- Stop promoting the replaced build to last-known-good on every deployment. Only
+  a package named by `ROLLBACK_PACKAGE`, or the installed build after the new
+  `mark-known-good.sh`, becomes the rollback target.
+- Show the pressure test as a plain Settings page that scrolls at large text
+  sizes without taking touches from the pressure pad.
+- Link the Settings bundle against the repository's stubs even when Theos is
+  installed outside the repository.
+- Fail core tests on compile errors in sanitized builds instead of reporting the
+  sanitizers as unavailable.
+- Run the Pressure Diagnostic's launch keyboard probe once, hide its status bar,
+  and label the driver force it logs.
+
+### Changed
+
+- Run the deployment, rollback, and verification scripts end to end against a
+  stand-in device in tests, instead of searching their source text.
+- Use `grep` instead of ripgrep in package validation, and accept any supported
+  control archive compression.
+- Share preference keys between the tweak and Settings through
+  `Core/Preferences.h`, and factor duplicated driver, recognizer, and system
+  activation code in the tweak.
+- Skip building keyboard trace messages when debug logging is off.
+- Remove the unused `PressureRecognizer` state machine and its tests.
+
 ## 0.1.1 - 2026-12-04
 
 ### Added
