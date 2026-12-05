@@ -2,7 +2,7 @@
 
 This jailbreak tweak reconnects real `UITouch.force` input to Apple’s retained force interaction drivers. The release artifact is rootless for iOS 15–18. The source also contains a rootful iOS 13–18 build path for contributors with Xcode 11.7 and matching test hardware. Runtime eligibility requires an allowlisted pressure-capable model, a supported OS for that model, UIKit’s force capability, and the private classes and selectors needed by each feature. Unsupported devices and unavailable feature paths stay stock.
 
-The only physically tested target remains the iPhone XS Max (`iPhone11,6`, arm64e) on iOS 18.7 build `22H20`, using Dopamine rootless and ElleKit. Other listed combinations are experimental, not verified. Version 0.1.1 enables supported features by default, disables Haptic Touch fallback, and keeps Apple’s native presentation instead of the removed custom Home Screen animation.
+The only physically tested target remains the iPhone XS Max (`iPhone11,6`, arm64e) on iOS 18.7 build `22H20`, using Dopamine rootless and ElleKit. Other listed combinations are experimental, not verified. Version 0.1.2 enables supported features by default, disables Haptic Touch fallback, and keeps Apple’s native presentation instead of the removed custom Home Screen animation.
 
 The in-development settings use outcome-based controls: global enable, Light/Medium/Firm sensitivity, optional touch-and-hold fallback, a live pressure test, feature kill switches, and per-application exclusions. Installed apps are read directly from LaunchServices and filtered locally; AppList and AltList are not runtime dependencies.
 

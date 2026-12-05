@@ -2,9 +2,11 @@
 
 ## Current release
 
-Version 0.1.1 simplifies Settings, restores Apple's native Light, Medium, and
-Firm sensitivity pipeline, adds a pressure test, and hardens deployment and
-cross-device fallback behavior. Rootful support remains an unbuilt contributor
+Version 0.1.2 applies settings changes without disturbing a touch in progress,
+keeps the device rollback package limited to builds someone has verified, and
+makes the pressure test scroll at large text sizes. It builds on 0.1.1's simpler
+Settings, Apple's native Light, Medium, and Firm sensitivity pipeline, and the
+pressure test. Rootful support remains an unbuilt contributor
 path because it requires Xcode 11.7 and matching legacy hardware.
 
 1. Expand physical coverage to additional applications and genuine 3D Touch devices.

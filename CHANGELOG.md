@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.2 - 2026-12-05
+
 ### Fixed
 
 - Apply settings through one refresh path, whether Settings posts its change
