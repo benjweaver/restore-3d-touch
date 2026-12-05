@@ -34,7 +34,7 @@ The release build writes the rootless artifact under `packages/rootless/`, named
 
 ## Install
 
-Download the rootless `.deb` from the tagged GitHub release and install it with Sileo. It depends on AltList (`com.opa334.altlist`), which Sileo installs from BigBoss if it is not already present. Apple firmware, framework binaries, and extracted system files are not included.
+Add the repository at <https://apt.benjweaver.dev/> to Sileo or Zebra and install Native 3D Touch from it, or download the rootless `.deb` from the tagged GitHub release and install it with Sileo. It depends on AltList (`com.opa334.altlist`), which Sileo installs from BigBoss if it is not already present. Apple firmware, framework binaries, and extracted system files are not included.
 
 ## Documentation
 

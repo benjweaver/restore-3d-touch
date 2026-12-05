@@ -14,8 +14,9 @@ bundle changed; the tweak and core code are identical.
 - [x] Validate Debian metadata, including the AltList dependency, package paths,
   plists, binary slices, icon sizes, and native sensitivity hooks.
 - [x] Keep Haptic Touch fallback and diagnostic logging off by default.
-- [x] Distribute the `.deb` through the tagged GitHub release; no package
-  repository is configured.
+- [x] Distribute the `.deb` through the tagged GitHub release.
+- [x] Publish the release to apt.benjweaver.dev with
+  `scripts/publish-apt.sh v0.1.4`, after the GitHub release exists.
 - [x] Audit the release archive; it contains only the tweak, its filter, the
   Settings bundle, and the PreferenceLoader entry.
 

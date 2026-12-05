@@ -104,4 +104,4 @@ does not upload them.
 
 ## Release boundary
 
-The source is GPL-3.0-or-later. Versioned rootless packages are attached to tagged GitHub releases; no package-repository hosting is configured. A successful build establishes package structure, not physical compatibility; see [testing](testing.md).
+The source is GPL-3.0-or-later. Versioned rootless packages are attached to tagged GitHub releases and published to the package repository at `apt.benjweaver.dev` with `scripts/publish-apt.sh vX.Y.Z`, which adds the release's `.deb`, exactly as attached, and the changelog to [benjweaver/apt](https://github.com/benjweaver/apt). A successful build establishes package structure, not physical compatibility; see [testing](testing.md).

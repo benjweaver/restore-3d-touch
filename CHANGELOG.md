@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- Publish releases to the package repository at apt.benjweaver.dev with
+  `scripts/publish-apt.sh`, which adds the release's `.deb` and the changelog
+  to github.com/benjweaver/apt.
+
 ## 0.1.4 - 2026-12-05
 
 Version 0.1.3 was never released; its changes ship here.
