@@ -8,6 +8,7 @@ fi
 
 project_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 package=$1
+expected_version=$("$project_root/scripts/package-field.sh" "$package" Version)
 "$project_root/scripts/validate-package-version.sh" '1:0.1.0-1'
 if "$project_root/scripts/validate-package-version.sh" "0.1'; touch /tmp/unsafe; #"; then
     echo "Unsafe package version was accepted" >&2
@@ -34,9 +35,10 @@ ROLLBACK_PACKAGE="$package" PATH="$mock_bin:$PATH" \
 package_hash=$(shasum -a 256 "$package" | awk '{print $1}')
 package_hash_prefix=$(printf '%.16s' "$package_hash")
 grep -F '<StrictHostKeyChecking=yes>' "$transport_log" >/dev/null
+grep -F '<HostKeyAlias=192.0.2.1>' "$transport_log" >/dev/null
 grep -F "/var/jb/tmp/restore3dtouch-$package_hash_prefix.deb" "$transport_log" >/dev/null
 grep -F "/var/jb/tmp/restore3dtouch-rollback-$package_hash_prefix.deb" "$transport_log" >/dev/null
-grep -F '0.1.0' "$transport_log" >/dev/null
+grep -F "$expected_version" "$transport_log" >/dev/null
 grep -F "test \"\$(/var/jb/usr/bin/dpkg-deb --field \"\$stage\" Package)\" = org.restore3dtouch.native" \
     "$transport_log" >/dev/null
 grep -F 'archive=/var/mobile/Library/Restore3DTouch/packages' "$transport_log" >/dev/null
@@ -59,5 +61,17 @@ done
 PATH="$mock_bin:$PATH" "$project_root/scripts/verify-device-state.sh"
 grep -F 'dpkg-query' "$transport_log" >/dev/null
 grep -F 'directory=/var/jb/Library/MobileSubstrate/DynamicLibraries' "$transport_log" >/dev/null
+
+diagnostic_script="$project_root/scripts/deploy-diagnostic.sh"
+grep -F 'stage="/var/jb/tmp/PressureDiagnostic.staged.' "$diagnostic_script" >/dev/null
+grep -F 'data_directory=/var/mobile/Library/Restore3DTouch/diagnostic' \
+    "$diagnostic_script" >/dev/null
+grep -F "backup=\$data_directory/previous.app" "$diagnostic_script" >/dev/null
+grep -F "HostKeyAlias=\"\$host_key_alias\"" "$diagnostic_script" >/dev/null
+if grep -E '^stage="/var/jb/Applications|^backup="/var/jb/Applications|mv .*failed.*Applications' \
+    "$diagnostic_script" >/dev/null; then
+    echo "Diagnostic deployment artifacts must not be stored in Applications" >&2
+    exit 1
+fi
 
 echo "Deployment script tests passed"

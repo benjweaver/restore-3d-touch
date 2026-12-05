@@ -25,6 +25,8 @@ plutil -lint \
     Tweak/Restore3DTouch.plist \
     Preferences/Resources/Info.plist \
     Preferences/Resources/Root.plist \
+    Preferences/Resources/Features.plist \
+    Preferences/Resources/Advanced.plist \
     layout/Library/PreferenceLoader/Preferences/Restore3DTouch.plist
 git diff --check
 

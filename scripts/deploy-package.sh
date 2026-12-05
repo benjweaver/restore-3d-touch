@@ -11,6 +11,7 @@ project_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 known_hosts=${SSH_KNOWN_HOSTS:-"$project_root/build/device_known_hosts"}
 device_user=${DEVICE_USER:-root}
 device_port=${DEVICE_PORT:-22}
+host_key_alias=${DEVICE_HOST_KEY_ALIAS:-$DEVICE_HOST}
 package=$1
 expected_package=org.restore3dtouch.native
 rollback_package=${ROLLBACK_PACKAGE:-}
@@ -60,15 +61,17 @@ if [ -n "$rollback_package" ]; then
 fi
 
 scp -P "$device_port" -o BatchMode=yes -o StrictHostKeyChecking=yes \
-    -o UserKnownHostsFile="$known_hosts" "$package" \
+    -o HostKeyAlias="$host_key_alias" -o UserKnownHostsFile="$known_hosts" "$package" \
     "$device_user@$DEVICE_HOST:$remote_stage"
 if [ "$remote_rollback" != none ]; then
     scp -P "$device_port" -o BatchMode=yes -o StrictHostKeyChecking=yes \
-        -o UserKnownHostsFile="$known_hosts" "$rollback_package" \
+        -o HostKeyAlias="$host_key_alias" -o UserKnownHostsFile="$known_hosts" \
+        "$rollback_package" \
         "$device_user@$DEVICE_HOST:$remote_rollback"
 fi
 ssh -p "$device_port" -o BatchMode=yes -o StrictHostKeyChecking=yes \
-    -o UserKnownHostsFile="$known_hosts" "$device_user@$DEVICE_HOST" \
+    -o HostKeyAlias="$host_key_alias" -o UserKnownHostsFile="$known_hosts" \
+    "$device_user@$DEVICE_HOST" \
     "/var/jb/usr/bin/sh -s '$remote_stage' '$package_hash' '$package_version' '$remote_rollback' '$rollback_hash' '$rollback_version'" <<'REMOTE'
 set -eu
 stage=$1

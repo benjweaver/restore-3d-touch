@@ -7,6 +7,25 @@
 static CFStringRef const D3TPreferencesDomain = CFSTR("org.restore3dtouch.preferences");
 static CFStringRef const D3TExcludedApplicationsKey = CFSTR("ExcludedApplications");
 static NSString *const D3TApplicationIdentifierKey = @"D3TApplicationIdentifier";
+static CFStringRef const D3TPreferencesChangedNotification =
+    CFSTR("org.restore3dtouch.preferences/changed");
+
+static BOOL D3TApplicationTagsContainHidden(id tags) {
+    if (![tags conformsToProtocol:@protocol(NSFastEnumeration)]) return NO;
+    for (id tag in tags) {
+        if ([tag isKindOfClass:NSString.class] &&
+            [(NSString *)tag rangeOfString:@"hidden"
+                                   options:NSCaseInsensitiveSearch].location != NSNotFound)
+            return YES;
+    }
+    return NO;
+}
+
+static BOOL D3TApplicationBoolean(id application, NSString *selectorName) {
+    SEL selector = NSSelectorFromString(selectorName);
+    return [application respondsToSelector:selector] &&
+        ((BOOL (*)(id, SEL))objc_msgSend)(application, selector);
+}
 
 // The bundle's minimal Preferences link stub exports PSListController only.
 // Resolve PSSpecifier from Settings at runtime without linking another private class.
@@ -78,10 +97,34 @@ static PSSpecifier *D3TSwitchSpecifier(NSString *name, id target) {
         if (![application respondsToSelector:identifierSelector]) return;
         id identifier = ((id (*)(id, SEL))objc_msgSend)(application, identifierSelector);
         if (![identifier isKindOfClass:[NSString class]] || [identifier length] == 0) return;
+        if ([(NSString *)identifier rangeOfString:@"com.apple.webapp"
+                                          options:NSCaseInsensitiveSearch].location != NSNotFound)
+            return;
 
         SEL installedSelector = NSSelectorFromString(@"isInstalled");
         if ([application respondsToSelector:installedSelector] &&
             !((BOOL (*)(id, SEL))objc_msgSend)(application, installedSelector)) return;
+        if (D3TApplicationBoolean(application, @"isLaunchProhibited") ||
+            D3TApplicationBoolean(application, @"isPlaceholder") ||
+            D3TApplicationBoolean(application, @"isRemovedSystemApp")) return;
+        SEL tagsSelector = NSSelectorFromString(@"appTags");
+        id tags = [application respondsToSelector:tagsSelector]
+            ? ((id (*)(id, SEL))objc_msgSend)(application, tagsSelector) : nil;
+        SEL recordSelector = NSSelectorFromString(@"correspondingApplicationRecord");
+        id record = [application respondsToSelector:recordSelector]
+            ? ((id (*)(id, SEL))objc_msgSend)(application, recordSelector) : nil;
+        id recordTags = [record respondsToSelector:tagsSelector]
+            ? ((id (*)(id, SEL))objc_msgSend)(record, tagsSelector) : nil;
+        if (D3TApplicationBoolean(record, @"launchProhibited") ||
+            D3TApplicationTagsContainHidden(tags) ||
+            D3TApplicationTagsContainHidden(recordTags)) return;
+        SEL bundleURLSelector = NSSelectorFromString(@"bundleURL");
+        id bundleURL = [application respondsToSelector:bundleURLSelector]
+            ? ((id (*)(id, SEL))objc_msgSend)(application, bundleURLSelector) : nil;
+        NSBundle *bundle = [bundleURL isKindOfClass:NSURL.class]
+            ? [NSBundle bundleWithURL:(NSURL *)bundleURL] : nil;
+        if (D3TApplicationTagsContainHidden(
+                [bundle objectForInfoDictionaryKey:@"SBAppTags"])) return;
 
         SEL nameSelector = NSSelectorFromString(@"localizedName");
         id name = [application respondsToSelector:nameSelector]
@@ -126,7 +169,7 @@ static PSSpecifier *D3TSwitchSpecifier(NSString *name, id target) {
         _specifiers = items;
         return _specifiers;
     }
-    [group setProperty:@"Turn on a switch to keep that app's stock context menus. Changes take effect when the app returns to the foreground."
+    [group setProperty:@"Turn on an app to leave its menus and previews unchanged. Changes take effect when the app returns to the foreground."
                 forKey:@"footerText"];
     [items addObject:group];
 
@@ -168,7 +211,12 @@ static PSSpecifier *D3TSwitchSpecifier(NSString *name, id target) {
     NSArray<NSString *> *saved = [[_excludedIdentifiers allObjects] sortedArrayUsingSelector:@selector(compare:)];
     CFPreferencesSetAppValue(D3TExcludedApplicationsKey, (__bridge CFArrayRef)saved,
                              D3TPreferencesDomain);
-    if (CFPreferencesAppSynchronize(D3TPreferencesDomain)) return;
+    if (CFPreferencesAppSynchronize(D3TPreferencesDomain)) {
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            D3TPreferencesChangedNotification, NULL, NULL, true);
+        return;
+    }
 
     if (wasExcluded) [_excludedIdentifiers addObject:identifier];
     else [_excludedIdentifiers removeObject:identifier];

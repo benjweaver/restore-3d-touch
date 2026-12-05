@@ -2,6 +2,44 @@
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-04
+
+### Added
+
+- Add Light, Medium, and Firm sensitivity using Apple’s original 0.8, 1.0,
+  and 1.2 sensitivity positions.
+- Add a native Settings pressure-test area driven by live `UITouch.force`.
+- Test the production interaction policy for sensitivity, normalized Pop, and
+  version-gated system activation styles.
+
+### Changed
+
+- Route Light, Medium, and Firm through UIKit's retained native force classifier
+  and preview-recognizer sensitivity paths. Keep compatibility scaling only for
+  the modern force-click driver, which bypasses Apple's sensitivity multiplier;
+  verify all three presets on the iPhone XS Max.
+- Replace the development-oriented top-level settings with a smaller main page
+  and separate Features and Advanced pages.
+- Combine context-menu activation and Peek and Pop under “Menus and Previews,”
+  rename Haptic Touch fallback to “Allow Touch and Hold,” and remove the
+  Safari-only and uninstalled diagnostic-app controls.
+- Filter hidden, prohibited, placeholder, removed, and web applications from
+  exclusions without adding an AppList dependency.
+- Normalize the emergency Pop fallback against `maximumPossibleForce` and route
+  system driver styles through the OS compatibility policy.
+
+### Fixed
+
+- Keep diagnostic staging and the single rollback copy outside
+  `/var/jb/Applications`, remove leftovers from older deployments, and document
+  that the rootless diagnostic must not coexist with an Xcode-installed copy, so
+  Dopamine does not reject duplicate diagnostic bundle IDs.
+- Serialize and cap diagnostic log files to prevent concurrent append races and
+  unbounded growth.
+- Notify injected processes immediately after an application exclusion changes.
+- Make the custom pressure-test page participate in PreferenceLoader’s controller
+  hierarchy instead of crashing when Settings assigns its root controller.
+
 ## 0.1.0 - 2026-12-03
 
 - Replace the single iPhone XS Max/iOS 18.7 build guard with an explicit genuine

@@ -45,6 +45,20 @@ To install the separate diagnostic app:
 DEVICE_HOST=your-device-address ./scripts/deploy-diagnostic.sh
 ```
 
+The script stages through `/var/jb/tmp`, keeps only the active app under
+`/var/jb/Applications`, and retains one rollback at
+`/var/mobile/Library/Restore3DTouch/diagnostic/previous.app`. This layout is
+required because Dopamine rejects a jailbreak environment containing multiple
+apps with the same bundle identifier. For a USB port-forward whose verified SSH
+key is stored under the phone's network address, set `DEVICE_HOST_KEY_ALIAS` to
+that address.
+
+Do not install the same diagnostic build through Xcode while the rootless copy is
+present. Xcode installs it under `/var/containers/Bundle/Application`; Dopamine
+then sees two apps with `org.restore3dtouch.pressurediagnostic` and refuses to
+continue. Remove one installation before changing deployment methods. The
+release package does not contain the diagnostic app.
+
 ## Recovery and uninstall
 
 The rollback script can disable injection, restore the last-known-good package, or uninstall:

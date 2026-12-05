@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>title</key><string>Features</string><key>items</key>
+    <array>
+        <dict><key>cell</key><string>PSGroupCell</string><key>footerText</key><string>Turn off an area if it conflicts with another tweak or an application’s gestures.</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Menus and Previews</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>MenusEnabled</string><key>default</key><true/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Keyboard Trackpad</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>KeyboardTrackpadEnabled</string><key>default</key><true/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Home Screen</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>HomeScreenEnabled</string><key>default</key><true/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
+        <dict><key>cell</key><string>PSGroupCell</string><key>label</key><string>System Controls</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Control Center</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>ControlCenterEnabled</string><key>default</key><true/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Notifications</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>NotificationsEnabled</string><key>default</key><true/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Lock Screen</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>LockScreenEnabled</string><key>default</key><true/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
+    </array>
+</dict>
+</plist>

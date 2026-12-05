@@ -5,133 +5,22 @@
     <key>title</key><string>Native 3D Touch</string>
     <key>items</key>
     <array>
+        <dict><key>cell</key><string>PSGroupCell</string><key>footerText</key><string>Restores interactions driven by physical pressure. Tested on iPhone XS Max with iOS 18.7; other supported 3D Touch devices are experimental.</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Enable 3D Touch</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>Enabled</string><key>default</key><true/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
         <dict>
-            <key>cell</key><string>PSGroupCell</string>
-            <key>label</key><string>Pressure menus</string>
-            <key>footerText</key><string>Experimental on iPhone XS Max, iOS 18.7 build 22H20. Reopen an affected app after changing a setting.</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Enable Native 3D Touch</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>Enabled</string>
-            <key>default</key><true/>
+            <key>cell</key><string>PSSegmentCell</string><key>label</key><string>Sensitivity</string>
+            <key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>Sensitivity</string><key>default</key><integer>1</integer>
+            <key>validTitles</key><array><string>Light</string><string>Medium</string><string>Firm</string></array>
+            <key>validValues</key><array><integer>0</integer><integer>1</integer><integer>2</integer></array>
             <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
         </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Diagnostic App</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>DiagnosticEnabled</string>
-            <key>default</key><false/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Home Screen</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>HomeScreenEnabled</string>
-            <key>default</key><true/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>UIKit Context Menus</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>UIKitMenusEnabled</string>
-            <key>default</key><true/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Limit UIKit to Safari</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>SafariOnly</string>
-            <key>default</key><false/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Haptic Touch Fallback</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>HapticTouchFallback</string>
-            <key>default</key><false/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Pressure Peek and Pop</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>PeekPopEnabled</string>
-            <key>default</key><true/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSGroupCell</string>
-            <key>footerText</key><string>Commits supported UIKit previews when physical force reaches the Pop threshold. Apps must provide a native preview action.</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Native Pop Haptic</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>NativeHapticsEnabled</string>
-            <key>default</key><true/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Keyboard Force Trackpad</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>KeyboardTrackpadEnabled</string>
-            <key>default</key><true/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Control Center</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>ControlCenterEnabled</string>
-            <key>default</key><true/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Notifications</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>NotificationsEnabled</string>
-            <key>default</key><true/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Lock Screen</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>LockScreenEnabled</string>
-            <key>default</key><true/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSLinkCell</string>
-            <key>label</key><string>Excluded Applications</string>
-            <key>detail</key><string>D3TExclusionsListController</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSSwitchCell</string>
-            <key>label</key><string>Diagnostic Logging</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string>
-            <key>key</key><string>DiagnosticLogging</string>
-            <key>default</key><false/>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSGroupCell</string>
-            <key>footerText</key><string>Force mode uses Apple’s retained native force drivers. Reopen an affected app after changing these settings.</string>
-        </dict>
-        <dict>
-            <key>cell</key><string>PSButtonCell</string>
-            <key>label</key><string>Reset to Defaults</string>
-            <key>action</key><string>resetDefaults:</string>
-        </dict>
+        <dict><key>cell</key><string>PSGroupCell</string><key>footerText</key><string>Light requires less pressure for menus and previews. Medium preserves the tested behavior. Firm requires more pressure.</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Allow Touch and Hold</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>HapticTouchFallback</string><key>default</key><false/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
+        <dict><key>cell</key><string>PSGroupCell</string><key>footerText</key><string>When off, supported interactions require physical pressure instead of activating after a light hold.</string></dict>
+        <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Test Pressure</string><key>detail</key><string>D3TPressureTestController</string></dict>
+        <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Features</string><key>detail</key><string>D3TFeaturesListController</string></dict>
+        <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Excluded Apps</string><key>detail</key><string>D3TExclusionsListController</string></dict>
+        <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Advanced</string><key>detail</key><string>D3TAdvancedListController</string></dict>
     </array>
 </dict>
 </plist>

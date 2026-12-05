@@ -1,13 +1,15 @@
 # Roadmap
 
-## Current release candidate
+## Current release
 
-Version 0.1.0 replaces the single-build gate with per-device, per-OS, and per-feature capability checks. The rootless package is the release artifact. Rootful support remains an unbuilt contributor path because it requires Xcode 11.7 and matching legacy hardware.
+Version 0.1.1 simplifies Settings, restores Apple's native Light, Medium, and
+Firm sensitivity pipeline, adds a pressure test, and hardens deployment and
+cross-device fallback behavior. Rootful support remains an unbuilt contributor
+path because it requires Xcode 11.7 and matching legacy hardware.
 
 1. Expand physical coverage to additional applications and genuine 3D Touch devices.
 2. Measure activation latency, false activations, and idle overhead against a tweak-disabled baseline.
 3. Accept a contributor-built `iphoneos-arm` package only with Xcode 11.7 build evidence and physical testing on its claimed rootful targets.
-4. Measure latency and overhead, settle the owner-controlled license, and release only after acceptance.
 
 ## After the primary target
 

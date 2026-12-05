@@ -10,15 +10,33 @@
 | Rootless package installation through alpha47 | Passed on physical hardware | Hash-matched install, Settings icon, alpha45 rollback artifact, and SpringBoard liveness verified over SSH |
 | 0.1.0 rootless package | Passed on physical hardware | The accepted source was packaged as `0.1.0`, installed with device-side hash `7f23e219d56997c69088326bc6b09ce77327390238fac2ce46b14bab061b0451`, and loaded with SpringBoard alive and no newer crash report. The owner accepted the same functional build before the metadata-only promotion. |
 | 0.1.0 rootful package | Not tested; deferred to contributors | Requires Xcode 11.7 and matching legacy hardware; no rootful artifact or device result is part of this release |
+| 0.1.1 rootless package | Passed on physical hardware | Installed the final package with matching host/device SHA-256 `f715ed418c86f6b7d672cfdc0faaec2a4ba07858fb637719a1a315e9d5694589`; SpringBoard remained alive, no new crash report appeared, and the accepted 0.1.0 package is retained as rollback. |
+| 0.1.1 rootful package | Not built or tested; deferred to contributors | Requires Xcode 11.7 and matching legacy hardware; no rootful artifact is included in the release. |
 | UIKit pressure values and native force driver | Passed on physical hardware | Diagnostic graph changed with pressure; runtime listed `_UIForceClickInteractionDriver`; values were UIKit force, not raw HID |
 | Home Screen Safari quick actions | Passed on physical hardware | Firm press opened the native menu and the recorded long light hold did not; see [capture](docs/evidence/home-force-menu.png) |
 | Classic preview probe | Passed on physical hardware | Peek presentation, pressure-driven expansion, and Pop commit observed in the diagnostic’s native preview path |
 | Safari Peek/Pop and haptic | Passed on physical hardware | The owner confirmed pressure Peek, harder-pressure Pop, and the native Pop haptic with the accepted release candidate. |
+| Native Light, Medium, and Firm sensitivity | Passed on physical hardware | The owner confirmed all three presets work after the tweak was changed to feed Apple's retained force classifier and preview recognizer. The expected Light < Medium < Firm pressure ordering works on the iPhone XS Max; identical feel to an iOS 12 device has not been tested side by side. |
 | Keyboard force trackpad | Passed on physical hardware | The owner confirmed force activation and ordinary typing with pressure-only behavior enabled. |
 | Control Center, Lock Screen, and notifications | Passed on physical hardware for tested controls | The owner confirmed the requested firm-press interactions while long light holds remained inactive. Broader per-control coverage remains open. |
 | Custom Home Screen animation removal | Passed on physical hardware | Alpha45 ran without the custom animation; owner reported better performance and accepted that version as usable |
 | Disable, rollback, uninstall, and reinstall recovery | Passed on physical hardware | Injection disabled cleanly, alpha47 restored, uninstall removed the package and all tweak/archive paths, and the accepted build reinstalled with hash-verified alpha47 rollback while SpringBoard remained alive. |
+| Dopamine duplicate-app recovery | Passed on physical hardware | Removed 21 stale rootless diagnostic deployments, then found and removed a second Xcode/user-container installation. Rebuilt the app cache, verified no diagnostic bundle, registration, or matching bundle ID remained, and the owner confirmed Dopamine's next jailbreak preflight completed successfully. |
 | iOS 13–17 or other device models | Not tested | Version 0.1.0’s capability gate permits only genuine 3D Touch models and per-feature selectors; behavior still needs hardware evidence |
+
+## Automated policy coverage
+
+- `InteractionPolicyTests` verifies every sensitivity multiplier, normalized Pop
+  decisions, invalid maximum-force handling, historical-stage timing, and
+  OS-gated activation-style mappings.
+- Package validation requires the retained native classifier and preview
+  sensitivity hooks, alongside the compatibility adapter for the modern force
+  driver that does not consume Apple's multiplier.
+- Release validation requires the simplified main Settings page, Features and
+  Advanced plists, and the absence of removed diagnostic, Safari-only, and
+  UIKit-labeled controls.
+- Sensitivity behavior still requires physical confirmation because host tests
+  cannot produce digitizer pressure.
 
 ## Remaining physical checks
 

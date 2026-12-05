@@ -159,6 +159,13 @@ tweak="$tweak_directory/Restore3DTouch.dylib"
     exit 1
 }
 if [ "$rollback_package" = false ]; then
+    [ -f "$preference_bundle/Features.plist" ] &&
+        [ -f "$preference_bundle/Advanced.plist" ] || {
+        echo "Missing feature or advanced preference metadata" >&2
+        exit 1
+    }
+fi
+if [ "$rollback_package" = false ]; then
     preference_entry="$preference_loader_directory/Restore3DTouch.plist"
     entry_icon=$(plutil -extract entry.icon raw "$preference_entry")
     [ "$entry_icon" = "icon.png" ] || {
@@ -191,6 +198,28 @@ for plist in \
     }
 done
 
+if [ "$rollback_package" = false ]; then
+    for plist in "$preference_bundle/Features.plist" "$preference_bundle/Advanced.plist"; do
+        plutil -lint "$plist" >/dev/null || {
+            echo "Invalid plist: ${plist#"$data_root"/}" >&2
+            exit 1
+        }
+    done
+    root_preferences="$preference_bundle/Root.plist"
+    for removed_label in 'Diagnostic App' 'Limit UIKit to Safari' 'UIKit Context Menus'; do
+        if rg -q "$removed_label" "$root_preferences"; then
+            echo "Development-only setting remains on the main page: $removed_label" >&2
+            exit 1
+        fi
+    done
+    for required_label in 'Sensitivity' 'Allow Touch and Hold' 'Test Pressure' 'Excluded Apps'; do
+        rg -q "$required_label" "$root_preferences" || {
+            echo "Missing main preference: $required_label" >&2
+            exit 1
+        }
+    done
+fi
+
 architectures=$(lipo -archs "$tweak")
 case " $architectures " in *" arm64 "*) ;; *) echo "Tweak lacks arm64: $architectures" >&2; exit 1 ;; esac
 case " $architectures " in *" arm64e "*) ;; *) echo "Tweak lacks arm64e: $architectures" >&2; exit 1 ;; esac
@@ -216,6 +245,19 @@ esac
 if strings "$tweak" | rg -q 'D3THomeAnimation|D3THomePortal|D3TIconPortal'; then
     echo "Removed Home Screen animation implementation symbols remain in the package" >&2
     exit 1
+fi
+
+if [ "$rollback_package" = false ]; then
+    for native_sensitivity_symbol in \
+        '_UIForceLevelClassifier' \
+        '_UIPreviewInteractionStateRecognizer' \
+        '_accessibilityForceSensitivityChanged:' \
+        '_currentTouchForceMultiplier'; do
+        strings "$tweak" | rg -F -q "$native_sensitivity_symbol" || {
+            echo "Missing native sensitivity integration: $native_sensitivity_symbol" >&2
+            exit 1
+        }
+    done
 fi
 
 echo "Package validation passed: $package_id $version ($package_scheme; $architecture; $architectures)"
