@@ -15,8 +15,8 @@ bundle changed; the tweak and core code are identical.
   plists, binary slices, icon sizes, and native sensitivity hooks.
 - [x] Keep Haptic Touch fallback and diagnostic logging off by default.
 - [x] Distribute the `.deb` through the tagged GitHub release.
-- [x] Publish the release to apt.benjweaver.dev with
-  `scripts/publish-apt.sh v0.1.4`, after the GitHub release exists.
+- [x] Add 0.1.4 to apt.benjweaver.dev. It went there by hand, before
+  `scripts/publish-apt.sh` existed.
 - [x] Audit the release archive; it contains only the tweak, its filter, the
   Settings bundle, and the PreferenceLoader entry.
 
@@ -39,6 +39,21 @@ bundle changed; the tweak and core code are identical.
 ## Release gate
 
 - [x] Obtain the project owner's approval for the 0.1.4 tagged release.
+
+## Publishing
+
+From the next release on, after the owner approves it and the tagged GitHub
+release with its rootless `.deb` exists:
+
+- [ ] Run `./scripts/publish-apt.sh --dry-run vX.Y.Z` and check that it adds
+  only the new `.deb` and the new changelog section.
+- [ ] Run `./scripts/publish-apt.sh vX.Y.Z`. Its push to github.com/benjweaver/apt
+  deploys apt.benjweaver.dev through Cloudflare Workers Builds.
+- [ ] Confirm https://apt.benjweaver.dev/Packages lists the new version with the
+  release `.deb`'s SHA-256, and that Sileo offers the update after a refresh.
+- [ ] If what the tweak does, supports, or can't do changed, update
+  `packages/org.restore3dtouch.native/package.json` in the apt repository and the
+  project page on benjweaver.dev.
 
 Stop and disable injection after a SpringBoard crash loop, input loss, repeated
 false activation, or a package identity/hash mismatch. The tweak never modifies
