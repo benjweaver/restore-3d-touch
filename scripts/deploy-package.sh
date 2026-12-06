@@ -13,7 +13,7 @@ device_user=${DEVICE_USER:-root}
 device_port=${DEVICE_PORT:-22}
 host_key_alias=${DEVICE_HOST_KEY_ALIAS:-$DEVICE_HOST}
 package=$1
-expected_package=org.restore3dtouch.native
+expected_package=dev.benjweaver.native3dtouch
 rollback_package=${ROLLBACK_PACKAGE:-}
 
 if [ ! -f "$package" ] || [ ! -f "$known_hosts" ]; then
@@ -97,7 +97,7 @@ hash_file() {
 
 actual_hash=$(hash_file "$stage")
 test "$actual_hash" = "$expected_hash"
-test "$(/var/jb/usr/bin/dpkg-deb --field "$stage" Package)" = org.restore3dtouch.native
+test "$(/var/jb/usr/bin/dpkg-deb --field "$stage" Package)" = dev.benjweaver.native3dtouch
 test "$(/var/jb/usr/bin/dpkg-deb --field "$stage" Architecture)" = iphoneos-arm64
 test "$(/var/jb/usr/bin/dpkg-deb --field "$stage" Version)" = "$expected_version"
 
@@ -107,7 +107,7 @@ mkdir -p "$archive"
 # deployment never promotes the build it replaces, which may itself be broken.
 if test "$rollback_stage" != none; then
     test "$(hash_file "$rollback_stage")" = "$expected_rollback_hash"
-    test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Package)" = org.restore3dtouch.native
+    test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Package)" = dev.benjweaver.native3dtouch
     test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Architecture)" = iphoneos-arm64
     test "$(/var/jb/usr/bin/dpkg-deb --field "$rollback_stage" Version)" = "$expected_rollback_version"
     cp -f "$rollback_stage" "$previous"
@@ -127,7 +127,7 @@ fi
 cp -f "$stage" "$current"
 rm -f "$stage"
 if test "$rollback_stage" != none; then rm -f "$rollback_stage"; fi
-echo "Installed org.restore3dtouch.native $expected_version"
+echo "Installed dev.benjweaver.native3dtouch $expected_version"
 if test -f "$previous"; then
     echo "Rollback package: $previous"
 fi

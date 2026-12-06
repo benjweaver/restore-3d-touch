@@ -51,7 +51,7 @@ case "$action" in
     uninstall)
         # Move the filter first so an interrupted removal still fails open.
         disable_injection
-        /var/jb/usr/bin/dpkg -r org.restore3dtouch.native
+        /var/jb/usr/bin/dpkg -r dev.benjweaver.native3dtouch
         rm -f "$disabled"
         rm -rf "$archive"
         ;;

@@ -1,0 +1,48 @@
+# A UI test that walks Native 3D Touch's settings on a device and screenshots
+# each page, for package depictions. scripts/capture-screenshots.sh builds and
+# runs it; set DEVELOPMENT_TEAM there. The generated project is not committed.
+name: DepictionScreenshots
+options:
+  bundleIdPrefix: dev.benjweaver.native3dtouch.screenshots
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    SWIFT_VERSION: "5.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    info:
+      path: Host/Info.plist
+      properties:
+        CFBundleDisplayName: Screenshots
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        # Unattended test runs keep the status bar hidden to limit screen retention.
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Host
+    settings:
+      base:
+        TEST_TARGET_NAME: Host
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  DepictionScreenshots:
+    build:
+      targets:
+        Host: all
+        UITests: [test]
+    test:
+      targets: [UITests]

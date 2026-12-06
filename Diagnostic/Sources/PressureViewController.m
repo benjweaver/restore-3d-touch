@@ -418,7 +418,7 @@ static void D3TInstallLegacyTransitionTrace(id implementation, D3TPressureProbeV
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    _recordQueue = dispatch_queue_create("org.restore3dtouch.pressure-record", DISPATCH_QUEUE_SERIAL);
+    _recordQueue = dispatch_queue_create("dev.benjweaver.native3dtouch.pressure-record", DISPATCH_QUEUE_SERIAL);
     _records = [NSMutableArray array];
     self.view.backgroundColor = UIColor.systemBackgroundColor;
 

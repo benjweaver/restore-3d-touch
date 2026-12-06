@@ -5,8 +5,8 @@
 
 // One list of preference names for the tweak and the Settings bundle. The
 // Settings plists in Preferences/Resources name the same keys and must match.
-#define D3TPreferencesDomain CFSTR("org.restore3dtouch.preferences")
-#define D3TPreferencesChangedNotification CFSTR("org.restore3dtouch.preferences/changed")
+#define D3TPreferencesDomain CFSTR("dev.benjweaver.native3dtouch.preferences")
+#define D3TPreferencesChangedNotification CFSTR("dev.benjweaver.native3dtouch.preferences/changed")
 
 #define D3TKeyEnabled CFSTR("Enabled")
 #define D3TKeySensitivity CFSTR("Sensitivity")

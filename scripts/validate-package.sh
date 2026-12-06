@@ -119,7 +119,7 @@ dependency_present() {
         END { exit found ? 0 : 1 }
     '
 }
-[ "$package_id" = "org.restore3dtouch.native" ] || {
+[ "$package_id" = "dev.benjweaver.native3dtouch" ] || {
     echo "Unexpected Package field: ${package_id:-missing}" >&2
     exit 1
 }

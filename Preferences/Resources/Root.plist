@@ -6,16 +6,16 @@
     <key>items</key>
     <array>
         <dict><key>cell</key><string>PSGroupCell</string><key>footerText</key><string>Restores interactions driven by physical pressure. Tested on iPhone XS Max with iOS 18.7; other supported 3D Touch devices are experimental.</string></dict>
-        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Enable 3D Touch</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>Enabled</string><key>default</key><true/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Enable 3D Touch</string><key>defaults</key><string>dev.benjweaver.native3dtouch.preferences</string><key>key</key><string>Enabled</string><key>default</key><true/><key>PostNotification</key><string>dev.benjweaver.native3dtouch.preferences/changed</string></dict>
         <dict>
             <key>cell</key><string>PSSegmentCell</string><key>label</key><string>Sensitivity</string>
-            <key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>Sensitivity</string><key>default</key><integer>1</integer>
+            <key>defaults</key><string>dev.benjweaver.native3dtouch.preferences</string><key>key</key><string>Sensitivity</string><key>default</key><integer>1</integer>
             <key>validTitles</key><array><string>Light</string><string>Medium</string><string>Firm</string></array>
             <key>validValues</key><array><integer>0</integer><integer>1</integer><integer>2</integer></array>
-            <key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string>
+            <key>PostNotification</key><string>dev.benjweaver.native3dtouch.preferences/changed</string>
         </dict>
         <dict><key>cell</key><string>PSGroupCell</string><key>footerText</key><string>Light requires less pressure for menus and previews. Medium preserves the tested behavior. Firm requires more pressure.</string></dict>
-        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Allow Touch and Hold</string><key>defaults</key><string>org.restore3dtouch.preferences</string><key>key</key><string>HapticTouchFallback</string><key>default</key><false/><key>PostNotification</key><string>org.restore3dtouch.preferences/changed</string></dict>
+        <dict><key>cell</key><string>PSSwitchCell</string><key>label</key><string>Allow Touch and Hold</string><key>defaults</key><string>dev.benjweaver.native3dtouch.preferences</string><key>key</key><string>HapticTouchFallback</string><key>default</key><false/><key>PostNotification</key><string>dev.benjweaver.native3dtouch.preferences/changed</string></dict>
         <dict><key>cell</key><string>PSGroupCell</string><key>footerText</key><string>When off, supported interactions require physical pressure instead of activating after a light hold.</string></dict>
         <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Test 3D Touch</string><key>detail</key><string>D3TPressureTestController</string></dict>
         <dict><key>cell</key><string>PSLinkCell</string><key>label</key><string>Features</string><key>detail</key><string>D3TFeaturesListController</string></dict>

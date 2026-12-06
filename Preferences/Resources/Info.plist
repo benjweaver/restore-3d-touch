@@ -4,7 +4,7 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleExecutable</key><string>Restore3DTouchPrefs</string>
-    <key>CFBundleIdentifier</key><string>org.restore3dtouch.preferences.bundle</string>
+    <key>CFBundleIdentifier</key><string>dev.benjweaver.native3dtouch.preferences.bundle</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
     <key>CFBundlePackageType</key><string>BNDL</string>
     <key>CFBundleShortVersionString</key><string>0.1.4</string>

@@ -1,6 +1,6 @@
 name: PressureDiagnostic
 options:
-  bundleIdPrefix: org.restore3dtouch
+  bundleIdPrefix: dev.benjweaver.native3dtouch
 targets:
   PressureDiagnostic:
     type: application
@@ -22,7 +22,7 @@ targets:
           - arm64
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.restore3dtouch.pressurediagnostic
+        PRODUCT_BUNDLE_IDENTIFIER: dev.benjweaver.native3dtouch.diagnostic
         TARGETED_DEVICE_FAMILY: "1"
         CLANG_ENABLE_OBJC_ARC: YES
         GCC_TREAT_WARNINGS_AS_ERRORS: YES

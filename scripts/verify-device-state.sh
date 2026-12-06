@@ -12,7 +12,7 @@ ssh -p "$device_port" -o BatchMode=yes -o StrictHostKeyChecking=yes \
     -o HostKeyAlias="$host_key_alias" -o UserKnownHostsFile="$known_hosts" \
     "$device_user@$DEVICE_HOST" <<'REMOTE'
 set -eu
-package=org.restore3dtouch.native
+package=dev.benjweaver.native3dtouch
 directory=/var/jb/Library/MobileSubstrate/DynamicLibraries
 filter=$directory/Restore3DTouch.plist
 

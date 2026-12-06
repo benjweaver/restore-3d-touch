@@ -53,7 +53,7 @@ static void D3TTraceToFile(NSString *filename, NSString *message) {
     static dispatch_queue_t traceQueue;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        traceQueue = dispatch_queue_create("org.restore3dtouch.trace", DISPATCH_QUEUE_SERIAL);
+        traceQueue = dispatch_queue_create("dev.benjweaver.native3dtouch.trace", DISPATCH_QUEUE_SERIAL);
     });
     dispatch_async(traceQueue, ^{
         NSDictionary *attributes = [[NSFileManager defaultManager] attributesOfItemAtPath:path
@@ -189,7 +189,7 @@ static D3TProcessKind D3TCurrentProcessKind(void) {
     if (!bundleID) return D3TProcessKindOther;
     if ([bundleID isEqualToString:@"com.apple.springboard"]) return D3TProcessKindSpringBoard;
     if ([bundleID isEqualToString:@"com.apple.InputUI"]) return D3TProcessKindInputUI;
-    if ([bundleID isEqualToString:@"org.restore3dtouch.pressurediagnostic"])
+    if ([bundleID isEqualToString:@"dev.benjweaver.native3dtouch.diagnostic"])
         return D3TProcessKindDiagnostic;
     return D3TProcessKindApplication;
 }

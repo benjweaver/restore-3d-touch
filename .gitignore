@@ -8,3 +8,5 @@ Diagnostic/Info.plist
 Diagnostic/*.xcodeproj/
 checksums*.sha1
 .DS_Store
+Screenshots/Host/Info.plist
+Screenshots/*.xcodeproj/

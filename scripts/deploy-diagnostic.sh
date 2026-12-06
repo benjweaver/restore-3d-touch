@@ -69,6 +69,6 @@ trap restore EXIT
 mv "$stage" "$current"
 /var/jb/usr/bin/uicache -p "$current"
 trap - EXIT
-/var/jb/usr/bin/uiopen --bundleid org.restore3dtouch.pressurediagnostic
+/var/jb/usr/bin/uiopen --bundleid dev.benjweaver.native3dtouch.diagnostic
 echo "Previous diagnostic app: $backup"
 REMOTE

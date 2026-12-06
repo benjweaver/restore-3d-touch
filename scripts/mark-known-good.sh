@@ -27,7 +27,7 @@ if ! test -f "$current"; then
     echo "No package deployed by deploy-package.sh is recorded" >&2
     exit 1
 fi
-installed=$(/var/jb/usr/bin/dpkg-query -W -f='${Version}' org.restore3dtouch.native)
+installed=$(/var/jb/usr/bin/dpkg-query -W -f='${Version}' dev.benjweaver.native3dtouch)
 recorded=$(/var/jb/usr/bin/dpkg-deb --field "$current" Version)
 if test "$installed" != "$recorded"; then
     echo "Installed version $installed differs from the last deployed package $recorded" >&2
